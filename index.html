@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><title>Ride Malam</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#05080d"><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#05080d;color:#e9eef4;font:500 17px/1.4 system-ui,Roboto,sans-serif;touch-action:none;overscroll-behavior:none}
+[hidden]{display:none!important}#kanvas,#kanvas canvas{position:fixed;inset:0;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#fps{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));font-variant-numeric:tabular-nums;font-weight:700;font-size:16px;padding:4px 10px;border-radius:6px;background:#0009;z-index:9;pointer-events:none}
+#hud,#kawal,#jeda,#pMenu,#pJeda,#pHantu{display:none}
+[data-mod=main] :is(#hud,#kawal,#jeda),[data-mod=menu] #pMenu,[data-mod=jeda] #pJeda,[data-mod=hantu] #pHantu{display:flex}
+#hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);flex-direction:column;align-items:center;pointer-events:none;text-shadow:0 1px 6px #000}
+#hud .l{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#hud small{font-size:15px;font-weight:600;color:#c3ccd6;margin-left:6px}#jarak{font-size:16px;font-variant-numeric:tabular-nums;margin-top:4px}
+#trek{width:180px;height:4px;background:#fff3;border-radius:2px;margin-top:6px;overflow:hidden}#bar{height:100%;background:#ff6a24;transform-origin:left;transform:scaleX(0)}
+#jeda{position:fixed;top:12px;right:max(14px,env(safe-area-inset-right));width:56px;height:56px;border-radius:12px;background:#0c131dbb;align-items:center;justify-content:center}
+#kawal{position:fixed;inset:auto 0 0 0;justify-content:space-between;align-items:flex-end;padding:0 max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));pointer-events:none}
+.g{display:flex;gap:14px;align-items:flex-end}.b{pointer-events:auto;touch-action:none;width:clamp(92px,13vw,150px);height:clamp(92px,13vw,150px);border-radius:22px;background:#101926a6;border:2px solid #ffffff38;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:16px}
+.b svg{width:42%;height:42%;pointer-events:none}.b.on{background:#ff6a24d9;border-color:#ffb58d;color:#160700}#lampu{height:clamp(64px,8vw,92px);flex-direction:row;gap:8px;width:100%;font-size:15px}#lampu svg{width:30px;height:30px}#lampu.on{background:#cfe2ffd9;border-color:#fff;color:#07111f}
+.tg{display:flex;flex-direction:column;gap:14px}
+.p{position:fixed;inset:0;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:28px max(6vw,32px)}#pMenu{background:linear-gradient(90deg,#03060bed 0,#03060bb0 38%,#03060b00 70%)}#pJeda,#tamat{background:#03060bc9;align-items:center;display:none}#tamat{display:flex;z-index:5}
+h1{font-size:clamp(44px,8vw,84px);line-height:.95;margin:0;font-weight:800;letter-spacing:-.02em}h2{font-size:34px;margin:0}p{margin:0;max-width:34ch;color:#c3ccd6}
+.k{min-height:60px;min-width:250px;padding:0 24px;border-radius:12px;background:#17212eee;font-weight:700;font-size:18px;text-align:left}.k.u{background:#ff6a24;color:#170700}.k:active{filter:brightness(1.25)}
+.krd{position:absolute;right:16px;bottom:12px;font-size:12px;color:#aeb9c6;max-width:none}.krd a{color:inherit}
+#pHantu{position:fixed;inset:auto 0 0 0;gap:12px;justify-content:center;padding:18px;flex-wrap:wrap}#pHantu .k{min-width:150px;text-align:center}
+#muat{position:fixed;inset:0;display:grid;place-items:center;background:#05080d;z-index:20;font-size:20px;text-align:center;padding:24px}
+#pusing{display:none;position:fixed;inset:0;background:#05080d;z-index:30;place-items:center;text-align:center;font-size:22px;padding:24px}@media(orientation:portrait){#pusing{display:grid}}
+@media(max-height:480px){.p{gap:8px}.k{min-height:46px}h1{font-size:42px}p{font-size:14px}}
+</style></head><body data-mod="menu">
+<div id="kanvas"></div><div id="fps">-- FPS</div>
+<div id="hud"><div class="l"><span id="laju">0</span><small>km/j</small></div><div id="jarak">0 / 300 m</div><div id="trek"><div id="bar"></div></div></div>
+<button id="jeda" aria-label="Jeda"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+<div id="kawal"><div class="g">
+<div class="b" data-k="kiri"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 3v18L5 12z"/></svg>Kiri</div><div class="b" data-k="kanan"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 3v18l11-9z"/></svg>Kanan</div></div>
+<div class="g"><div class="b" data-k="brek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="6"/><path d="M4.5 5a10 10 0 0 0 0 14M19.5 5a10 10 0 0 1 0 14"/></svg>Brek</div>
+<div class="tg"><div class="b" id="lampu" role="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5c6 0 9 3.500 9 7s-3 7-9 7z" fill="currentColor"/><path d="M2 6h7M2 10h7M2 14h7M2 18h7"/></svg>Lampu tinggi</div><div class="b" data-k="minyak"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 11h-6v7H9v-7H3z"/></svg>Minyak</div></div></div></div>
+<div id="pMenu" class="p"><h1>Ride<br>Malam</h1><p>Tamparuli ke Kundasang, pukul 3 pagi. Uji tunggangan 300 meter.</p><button class="k u" id="mMula">Mula tunggang</button><button class="k" id="mHantu">Lihat balan-balan</button><button class="k" id="mGrafik">Grafik: Tinggi</button>
+<p class="krd">Jalan © <a href="https://www.openstreetmap.org/copyright">penyumbang OpenStreetMap</a> (ODbL), melalui Overture Maps. Ketinggian: AWS Terrain Tiles. Three.js (MIT).</p></div>
+<div id="pJeda" class="p"><h2>Jeda</h2><button class="k u" id="jSambung">Sambung</button><button class="k" id="jUlang">Ulang dari mula</button><button class="k" id="jGrafik">Grafik: Tinggi</button><button class="k" id="jMenu">Menu utama</button></div>
+<div id="tamat" class="p" hidden><h2>300 meter selesai</h2><button class="k u" id="tUlang">Tunggang lagi</button><button class="k" id="tMenu">Menu utama</button></div>
+<div id="pHantu"><button class="k u" id="hSerang">Serang</button><button class="k" id="hZum">Seluruh badan</button><button class="k" id="hKeluar">Menu utama</button></div>
+<div id="muat">Memuatkan jalan malam…</div><div id="pusing">Pusingkan tablet ke kedudukan melintang</div>
+<script type="module">import('./src/utama.js').catch(e=>{document.getElementById('muat').textContent='Game tidak dapat dimulakan: '+e.message;console.error(e)})</script>
+</body></html>
