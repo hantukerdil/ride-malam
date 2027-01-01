@@ -1,0 +1,4 @@
+# Senarai lagu radio. Satu nama fail MP3 setiap baris, dimainkan ikut urutan ini.
+# Letak fail dalam folder radio/ ini juga. Baris bermula dengan # diabaikan.
+ujian-1.mp3
+ujian-2.mp3

@@ -6,7 +6,8 @@
    - **Peringkat 2.5** (diluluskan): 1 km, rentak frame sekata dengan had 60/90 FPS, trafik depan, rumah, gerai, papan tanda, pagar, balan-balan pada 400 m dan 800 m, angin.
    - **Peringkat 2.6** (diluluskan): stereng sendiri dengan Bantuan selekoh, had laju ikut cerun, jatuh dan 3 nyawa, meter Ketakutan, KACAU/SERANG/KEJAR, bateri lampu tinggi, cermin sisi, gerai tamat. Bunyi dijana kod (`src/bunyi.js`).
    - **Peringkat 2.7** (siap): 3 km, serangan jarak dekat dari lima arah, kejaran 400-600 m yang berakhir di sebelah penunggang, tanda debaran, bunyi kiri dan kanan, degupan jantung, lubang rawak tiga saiz.
-   - **Peringkat 2.8** (siap, menunggu kelulusan): bahan PBR, kabus lampu enam lapisan, hujan renyai, serangga, percikan air, pokok dan semak tanpa kembar, bukit pudar ikut jarak, motion blur di tepi skrin atas 80 km/j. Cara main tidak berubah.
+   - **Peringkat 2.8** (siap): bahan PBR, kabus lampu enam lapisan, hujan renyai, serangga, percikan air, pokok dan semak tanpa kembar, bukit pudar ikut jarak, motion blur di tepi skrin atas 80 km/j. Cara main tidak berubah.
+   - **Peringkat 2.9** (siap, menunggu kelulusan): mini map GPS dan radio MP3 dengan gangguan isyarat.
 3. **5 km penuh**: kerosakan motor, trafik, hantu, cermin sisi, bunyi, radio MP3, gerai penamat.
 
 ## Jalan
@@ -31,6 +32,14 @@ Rawak setiap pusingan, diatur oleh `src/kejadian.js`.
 | Antara 1.5 dan 2.5 km | KEJAR 400-600 m |
 | 2.87 km ke hadapan | Tiada serangan baharu |
 | 3 km | Gerai Subuh, menang |
+
+## Peta dan radio (Peringkat 2.9)
+
+- Peta (`src/peta.js`) dilukis daripada `data/jalan-5km.json`, data OpenStreetMap yang sama dengan jalan 3D. Ia berpusing ikut motor dan menunjukkan 400 m ke depan.
+- Nama tempat: tiada nama kampung OpenStreetMap di tepi 3 km ini, jadi "Kg. Embun" dan "Gerai Subuh" ialah nama rekaan. Yang sebenar paling dekat: Mount Kinabalu View dan Kampung Bongol, 9.8 km dan 12.2 km dari garis mula.
+- Simpang palsu muncul dalam kira-kira satu daripada tiga pusingan, sekali sahaja. Peta kosong 2-3 saat bila balan-balan dekat.
+- Radio (`src/radio.js`) memainkan `radio/senarai.txt` ikut urutan. Dua lagu ujian dijana oleh `alat/bina_audio_ujian.py`, tiada rakaman luar.
+- Tambah lagu: letak MP3 dalam `radio/`, kemudian tulis nama failnya dalam `radio/senarai.txt`.
 
 ## Teknik
 - Three.js (lesen MIT), fail statik, tiada pelayan. Chrome Android, skrin melintang.

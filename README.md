@@ -10,4 +10,6 @@ python3 -m http.server 8000
 
 Papan kekunci: anak panah atau WASD, `L` untuk lampu tinggi.
 
+Radio: letak fail MP3 dalam `radio/`, kemudian tulis nama failnya dalam `radio/senarai.txt`, satu setiap baris.
+
 Jalan © penyumbang OpenStreetMap (ODbL), melalui Overture Maps.
