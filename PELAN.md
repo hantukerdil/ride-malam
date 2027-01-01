@@ -3,12 +3,13 @@
 ## Peringkat
 1. **Pelan dan gambar konsep** (`konsep/`): diluluskan, kemudian motor dan hantu ditukar ikut gambar rujukan pemilik.
 2. **300 m jalan**: boleh ditunggang, butang sentuh, lampu, kabus, jalan basah, 3 lubang berair, grafik Rendah/Tinggi: siap, menunggu kelulusan.
+   - **Peringkat 2.5** (siap, menunggu kelulusan): 1 km, rentak frame sekata dengan had 60/90 FPS, trafik depan, rumah, gerai, papan tanda, pagar, balan-balan pada 400 m dan 800 m, angin.
 3. **5 km penuh**: kerosakan motor, trafik, hantu, cermin sisi, bunyi, radio MP3, gerai penamat.
 
 ## Jalan
 - Potongan 5 km sebenar "Jalan Tamparuli-Kundasang", kira-kira km 12.5 hingga 17.5 dari Tamparuli.
 - Data: `data/jalan-5km.json`. Bentuk daripada OpenStreetMap, bukit daripada data ketinggian terbuka.
-- Peringkat 2 memakai 300 m bermula 2.44 km dalam potongan ini.
+- Peringkat 2.5 memakai 1 km bermula 2.44 km dalam potongan ini.
 - Kinabalu: arahnya ikut laluan, tetapi bentuk dan tingginya digayakan supaya lebar, bergerigi dan dominan.
 - Pemanduan di lorong kiri.
 
@@ -35,6 +36,7 @@
 | Three.js | threejs.org | MIT | Digunakan |
 | Skuter dan penunggang | Kod asal, `src/skuter.js`; bentuk diubah, tiada logo | Milik projek | Digunakan |
 | Balan-balan | Bentuk dan tekstur dibina daripada gambar rujukan pemilik, `alat/bina_hantu.py` | Pemilik perlu pastikan hak guna gambar | Digunakan |
+| Rumah, gerai, papan tanda, pagar, kereta, lori | Kod asal, `src/tepi.js`, `src/trafik.js`; "Kg. Embun" nama rekaan | Milik projek | Digunakan |
 | Pokok, pakis, gunung | Kod asal, `src/dunia.js` | Milik projek | Digunakan |
 | Kereta, lori | Kenney Car Kit, kenney.nl/assets/car-kit | CC0 | Pilihan, belum digunakan |
 | Pokok | Quaternius Stylized Nature MegaKit | CC0 | Pilihan, belum digunakan |
