@@ -1,5 +1,5 @@
 // Tepi jalan: rumah kampung, gerai tutup, papan tanda, pagar jalan. Semua bentuk asal.
-import * as T from 'three';import{Bentuk}from'./bentuk.js';
+import * as T from 'three';import{Bentuk}from'./bentuk.js';import{PANJANG,GERAI}from'./tetapan.js';
 /** s: jarak, w: sisi (+ kanan), p: panjang sepanjang jalan, l: lebar */
 export const RUMAH=[
  {s:58,w:12.5,p:7.5,l:6,j:'rumah',dinding:0x6d7f74,bumbung:0x5b6468,nyala:1},
@@ -12,13 +12,33 @@ export const RUMAH=[
  {s:668,w:6.7,p:3.8,l:2.4,j:'gerai',dinding:0x5d4a36,bumbung:0x6a6f72},
  {s:738,w:-11.5,p:7,l:5.5,j:'rumah',dinding:0x706a5c,bumbung:0x565e62,nyala:0},
  {s:908,w:-12,p:8,l:5.5,j:'rumah',dinding:0x5f7468,bumbung:0x6b3c30,nyala:1},
- {s:1033,w:7.7,p:8,l:3.4,j:'terang',dinding:0x8a6f4a,bumbung:0x8d4a36}];
+ {s:1120,w:12.5,p:7.5,l:5.5,j:'rumah',dinding:0x80745c,bumbung:0x565e62,nyala:1},
+ {s:1168,w:-11.5,p:7.1,l:5.5,j:'rumah',dinding:0x5f7468,bumbung:0x6e4034,nyala:0},
+ {s:1290,w:13,p:7.1,l:6.5,j:'rumah',dinding:0x6d7f74,bumbung:0x6e4034,nyala:2},
+ {s:1322,w:6.9,p:4.3,l:2.6,j:'gerai',dinding:0x6d7f74,bumbung:0x59615f},
+ {s:1342,w:6.8,p:4.5,l:2.6,j:'gerai',dinding:0x7a6a50,bumbung:0x5b6468},
+ {s:1405,w:-12,p:7.8,l:5.5,j:'rumah',dinding:0x6d7f74,bumbung:0x6e4034,nyala:1},
+ {s:1478,w:12.5,p:7.2,l:5.5,j:'rumah',dinding:0x706a5c,bumbung:0x565e62,nyala:0},
+ {s:1655,w:-11.5,p:7.9,l:5.5,j:'rumah',dinding:0x6d7f74,bumbung:0x6e4034,nyala:1},
+ {s:1905,w:13,p:7.9,l:5.5,j:'rumah',dinding:0x7a6a50,bumbung:0x5b6468,nyala:1},
+ {s:1990,w:6.9,p:4.7,l:2.6,j:'gerai',dinding:0x7a6a50,bumbung:0x5d6669},
+ {s:2065,w:-12,p:7.6,l:5.5,j:'rumah',dinding:0x6b5a46,bumbung:0x5b6468,nyala:0},
+ {s:2110,w:12.5,p:7.9,l:6.5,j:'rumah',dinding:0x5f7468,bumbung:0x565e62,nyala:2},
+ {s:2168,w:13,p:7.3,l:6.5,j:'rumah',dinding:0x6b5a46,bumbung:0x565e62,nyala:0},
+ {s:2345,w:-11.5,p:7.3,l:5.5,j:'rumah',dinding:0x6d7f74,bumbung:0x6e4034,nyala:1},
+ {s:2520,w:13,p:8.1,l:6.5,j:'rumah',dinding:0x6d7f74,bumbung:0x6e4034,nyala:0},
+ {s:2562,w:6.9,p:4.2,l:2.6,j:'gerai',dinding:0x706a5c,bumbung:0x6e4034},
+ {s:2690,w:-12,p:7.6,l:5.5,j:'rumah',dinding:0x55697a,bumbung:0x59615f,nyala:1},
+ {s:2890,w:-11.5,p:7.9,l:5.5,j:'rumah',dinding:0x80745c,bumbung:0x5d6669,nyala:0},
+ {s:GERAI,w:7.7,p:8,l:3.4,j:'terang',dinding:0x8a6f4a,bumbung:0x8d4a36}];
 const PAGAR=[[84,150],[214,336],[412,598],[688,772],[826,984]];
+// selepas 1 km: pagar di luar selekoh kiri, dikira daripada lengkung jalan
+const pagarAuto=L=>{for(const c of selekoh(L))if(c.t<0&&c.a>1000){const a=c.a-24,b=Math.min(PANJANG-20,c.b+22),z=PAGAR[PAGAR.length-1];if(a<z[1]+12)z[1]=Math.max(z[1],b);else PAGAR.push([Math.round(a/2)*2,b])}};
 // jubin papan tanda: 0 kiri, 1 kanan, 2 Kundasang, 3 kurangkan laju, 4 chevron kiri, 5 chevron kanan, 6 kampung, 7 tutup
-const PAPAN=[[30,-4.9,2,1.5],[44,-4.8,6,1.25],[340,-4.8,6,1.25],[690,-4.9,2,1.5]];
+const PAPAN=[[1096,-4.8,6,1.25],[1380,-4.9,2,1.5],[1880,-4.8,6,1.25],[2440,-4.9,2,1.5],[2660,-4.8,6,1.25],[30,-4.9,2,1.5],[44,-4.8,6,1.25],[340,-4.8,6,1.25],[690,-4.9,2,1.5]];
 export const adaPagar=s=>PAGAR.some(([a,b])=>s>a+3&&s<b-3);
 /** cari selekoh dari lengkung jalan. k<0 membelok ke kiri pemain, k>0 ke kanan. Papan dan chevron mengikut tanda ini. */
-export function selekoh(L){const o=[];let c=null;for(let s=2;s<1012;s++){const k=L._(L.kl,s);if(Math.abs(k)>1/150){if(c&&Math.sign(k)===c.t){c.b=s;c.k=Math.max(c.k,Math.abs(k))}else{c={a:s,b:s,t:Math.sign(k),k:Math.abs(k)};o.push(c)}}else if(c&&s-c.b>10)c=null}return o.filter(c=>c.b-c.a>14)}
+export function selekoh(L){const o=[];let c=null;for(let s=2;s<PANJANG+12;s++){const k=L._(L.kl,s);if(Math.abs(k)>1/150){if(c&&Math.sign(k)===c.t){c.b=s;c.k=Math.max(c.k,Math.abs(k))}else{c={a:s,b:s,t:Math.sign(k),k:Math.abs(k)};o.push(c)}}else if(c&&s-c.b>10)c=null}return o.filter(c=>c.b-c.a>14)}
 function papanSelekoh(L){const o=[];for(const c of selekoh(L)){const a=c.a-42;if(a>8){o.push([a,-4.8,c.t<0?0:1,1.15]);if(c.k>1/85)o.push([a-15,-4.8,3,1.2])}const n=Math.min(6,Math.floor((c.b-c.a)/13)+1);for(let i=0;i<n;i++)o.push([c.a+6+i*13,c.t<0?5:-4.75,c.t<0?4:5,.95])}return o}
 const kayu=0x4a3c2e,gelap=0x15181a;
 function rumah(o,tinggiTiang){const b=new Bentuk(),n=new Bentuk(),P=o.p,Lb=o.l,H=2.5,y0=0,zD=-Lb/2;
@@ -60,14 +80,14 @@ function atlas(){const c=document.createElement('canvas');c.width=1024;c.height=
  di(0,()=>berlian(-1));di(1,()=>berlian(1));di(2,()=>segi(250,130,'#0b5a34','#eef3ea',()=>{teks('Kundasang',-22,40,'#f2f5ee');x.strokeStyle='#f2f5ee';x.lineWidth=9;x.beginPath();x.moveTo(0,48);x.lineTo(0,16);x.moveTo(-15,30);x.lineTo(0,14);x.lineTo(15,30);x.stroke()}));
  di(3,()=>segi(210,170,'#e9ebe6','#b3201c',()=>{teks('KURANGKAN',-26,30,'#15181c');teks('LAJU',28,52,'#15181c')}));di(4,()=>chev(-1));di(5,()=>chev(1));di(6,()=>segi(250,110,'#17406e','#eef3ea',()=>teks('Kg. Embun',2,42,'#f2f5ee')));di(7,()=>segi(220,110,'#d9d2bd','#d9d2bd',()=>teks('TUTUP',3,62,'#8c1f1a')));
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
-export function binaTepi(S,L,U,ht){const ketul=[],mat=new T.MeshLambertMaterial({vertexColors:true}),nyala=new T.MeshBasicMaterial({vertexColors:true}),nyalaJauh=new T.MeshBasicMaterial({vertexColors:true,fog:false}),D=new T.Object3D(),papan=[];for(const p of[...papanSelekoh(L),...PAPAN])if(p[0]>5&&!papan.some(q=>Math.sign(q[1])===Math.sign(p[1])&&Math.abs(q[0]-p[0])<7))papan.push([...p,0]);
+export function binaTepi(S,L,U,ht){pagarAuto(L);const ketul=[],mat=new T.MeshLambertMaterial({vertexColors:true}),nyala=new T.MeshBasicMaterial({vertexColors:true}),nyalaJauh=new T.MeshBasicMaterial({vertexColors:true,fog:false}),D=new T.Object3D(),papan=[];for(const p of[...papanSelekoh(L),...PAPAN])if(p[0]>5&&!papan.some(q=>Math.sign(q[1])===Math.sign(p[1])&&Math.abs(q[0]-p[0])<7))papan.push([...p,0]);
  for(const o of RUMAH){const sd=Math.sign(o.w),tepi=[-1,1].flatMap(a=>[-1,1].map(b=>ht(o.s+a*o.p/2,o.w+b*o.l/2))),lo=Math.min(...tepi),hi=Math.max(...tepi);const ru=o.j==='rumah',y=ru?Math.max(hi+.55,.35):ht(o.s,o.w)+.12;const[b,n]=ru?rumah(o,y-lo+.5):o.j==='terang'?geraiTerang(o):gerai(o);
   const g=new T.Group();L.tanah(o.s,o.w,y,g.position);g.rotation.y=-L.arah(o.s)+(sd<0?Math.PI:0);const m=new T.Mesh(b.jadi(),mat);g.add(m);if(n&&n.p.length)g.add(new T.Mesh(n.jadi(),o.j==='terang'?nyalaJauh:nyala));S.add(g);ketul.push({o:g,a:o.s-5,b:o.s+6,d:o.j==='terang'?260:170});if(o.j==='terang'){const c=document.createElement('canvas');c.width=512;c.height=88;const x=c.getContext('2d');x.fillStyle='#ffd257';x.fillRect(0,0,512,88);x.fillStyle='#7a1710';x.font='800 58px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('GERAI SUBUH',256,47);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const q=new T.Mesh(new T.PlaneGeometry(3.6,.62),new T.MeshBasicMaterial({map:t,fog:false,color:0xb8b0a0}));q.position.set(0,3.5,-o.l/2-.6);q.rotation.y=Math.PI;g.add(q)}else if(!ru)papan.push([o.s-o.p/2-.02,o.w-.55,7,.62,-.75])}
  // pagar jalan gelombang W
- {const b=new Bentuk(),p=[],nn=[],c=[],ix=[],pf=[[.72,.0],[.66,-.055],[.57,-.055],[.52,0],[.47,-.055],[.38,-.055],[.32,0]],a=new T.Vector3();for(const[s0,s1]of PAGAR){let pertama=true;for(let s=s0;s<=s1;s+=2){const hujung=Math.min(1,Math.min(s-s0,s1-s)/5),w=4.72,d0=p.length/3;for(const[y,z]of pf){L.titik(s,w+z,y*hujung-.28*(1-hujung)-.08,a);p.push(a.x,a.y,a.z);c.push(.36,.38,.40)}if(!pertama)for(let j=0;j<6;j++){const u=d0-7+j,v=d0+j;ix.push(u,v,u+1,u+1,v,v+1)}pertama=false;if(((s-s0)/2)%2==0&&hujung===1){L.titik(s,w+.08,.2,a);b.kotak(.1,1.1,.12,0x5c6164,a.x,a.y,a.z,0,-L.arah(s),0)}}}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();const o=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.42,metalness:.15}));o.frustumCulled=false;const t=new T.Mesh(b.jadi(),mat);t.frustumCulled=false;S.add(o,t)}
+ {const mp=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.42,metalness:.15}),pf=[[.72,.0],[.66,-.055],[.57,-.055],[.52,0],[.47,-.055],[.38,-.055],[.32,0]],a=new T.Vector3();for(const[s0,s1]of PAGAR.flatMap(([a,b])=>{const o=[];for(let s=a;s<b;s+=90)o.push([s,Math.min(b,s+90),a,b]);return o}).map(x=>x)){const u0=PAGAR.find(([a,b])=>s0>=a&&s0<b),b=new Bentuk(),p=[],c=[],ix=[];let pertama=true;for(let s=s0;s<=s1;s+=2){const hujung=Math.min(1,Math.min(s-u0[0],u0[1]-s)/5),w=4.72,d0=p.length/3;for(const[y,z]of pf){L.titik(s,w+z,y*hujung-.28*(1-hujung)-.08,a);p.push(a.x,a.y,a.z);c.push(.36,.38,.40)}if(!pertama)for(let j=0;j<6;j++){const u=d0-7+j,v=d0+j;ix.push(u,v,u+1,u+1,v,v+1)}pertama=false;if(((s-s0)/2)%2==0&&hujung===1){L.titik(s,w+.08,.2,a);b.kotak(.1,1.1,.12,0x5c6164,a.x,a.y,a.z,0,-L.arah(s),0)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();for(const o of[new T.Mesh(g,mp),...(b.p.length?[new T.Mesh(b.jadi(),mat)]:[])]){o.frustumCulled=false;S.add(o);ketul.push({o,a:s0,b:s1,d:330})}}}
  // papan tanda memantul bila kena lampu
- {const g=new T.PlaneGeometry(1,1),n=papan.length,tile=new Float32Array(n*2),im=new T.InstancedMesh(g,new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uLampu:U.uLampu,uArah:U.uArah,uTinggi:U.uTinggi,t:{value:atlas()}},vertexShader:`attribute vec2 tile;uniform vec3 uLampu,uArah;uniform float uTinggi;varying float k;varying vec2 v;void main(){v=(uv+tile)*vec2(.25,.5);vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);vec3 d=p.xyz-uLampu;float r=length(d);k=(.03+1.05*smoothstep(.74,.97,dot(d/r,uArah)))*exp(-r*(.024-.010*uTinggi));gl_Position=projectionMatrix*viewMatrix*p;}`,fragmentShader:`uniform sampler2D t;varying float k;varying vec2 v;void main(){vec4 c=texture2D(t,v);if(c.a<.5)discard;gl_FragColor=vec4((gl_FrontFacing?c.rgb:vec3(.1))*k*.85,1.);
+ {const g=new T.PlaneGeometry(1,1),n=papan.length,tile=new Float32Array(n*2),im=new T.InstancedMesh(g,new T.ShaderMaterial({side:T.DoubleSide,uniforms:{uLampu:U.uLampu,uArah:U.uArah,uTinggi:U.uTinggi,uKuat:U.uKuat,t:{value:atlas()}},vertexShader:`attribute vec2 tile;uniform vec3 uLampu,uArah;uniform float uTinggi,uKuat;varying float k;varying vec2 v;void main(){v=(uv+tile)*vec2(.25,.5);vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);vec3 d=p.xyz-uLampu;float r=length(d);k=(.03+1.05*uKuat*smoothstep(.74,.97,dot(d/r,uArah)))*exp(-r*(.024-.010*uTinggi));gl_Position=projectionMatrix*viewMatrix*p;}`,fragmentShader:`uniform sampler2D t;varying float k;varying vec2 v;void main(){vec4 c=texture2D(t,v);if(c.a<.5)discard;gl_FragColor=vec4((gl_FrontFacing?c.rgb:vec3(.1))*k*.85,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`}),n),tg=new T.InstancedMesh(new T.CylinderGeometry(.035,.035,1,6),new T.MeshLambertMaterial({color:0x7c8286}),n);

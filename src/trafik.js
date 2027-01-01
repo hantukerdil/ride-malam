@@ -1,5 +1,5 @@
 // Kereta dan lori dari depan. Bentuk asal, tanpa jenama atau plat.
-import * as T from 'three';import{Bentuk}from'./bentuk.js';
+import * as T from 'three';import{Bentuk}from'./bentuk.js';import{PANJANG}from'./tetapan.js';
 const hitam=0x101214,kaca=0x0b1016;
 const roda=(b,x,z,r,l)=>{b.silinder(r,l,hitam,x,r,z,Math.PI/2,0,14);b.silinder(r*.55,l+.02,0x6d7276,x,r,z,Math.PI/2,0,10)};
 function kereta(warna){const b=new Bentuk(),n=new Bentuk();b.tirus(4.05,.52,1.66,.05,.12,.95,warna,0,.62,0);b.tirus(4.1,.22,1.68,0,0,1,0x1b1e21,0,.32,0);b.tirus(2.55,.56,1.5,.38,.72,.80,kaca,-.28,1.14,0);b.tirus(1.5,.07,1.22,.05,.08,.94,warna,-.46,1.45,0);
@@ -11,7 +11,9 @@ function lori(){const b=new Bentuk(),n=new Bentuk(),w=0x3f6b7d;b.tirus(1.55,1.75
  b.tirus(4.1,1.25,2.0,.15,.15,.62,0x3d5138,-.95,2.3,0);
  for(const z of[-.84,.84]){roda(b,2.0,z,.44,.26);roda(b,-1.9,z,.44,.42);b.kotak(.06,.34,.2,hitam,2.9,1.85,z*1.42);n.kotak(.05,.2,.3,[3.2,2.9,2.2],2.99,.98,z*.92)}for(const z of[-.6,0,.6])n.kotak(.05,.05,.12,[1.6,.7,.15],2.72,2.46,z);return{b,n,pj:6.2,lb:2.15,lampu:[3.05,.98,.77]}}
 /** jadual: kenderaan muncul 190 m di hadapan bila penunggang melepasi m */
-const JADUAL=[[45,0,15],[150,2,11],[345,1,14],[455,2,10],[505,0,15],[725,1,13]];
+const JADUAL=[[45,0,15],[150,2,11]];
+/** dua yang pertama tetap, selebihnya rawak setiap pusingan */
+export function acakTrafik(r){JADUAL.length=2;let s=330+90*r(),l=2;while(s<PANJANG-260){let i=r()*3|0;if(i===l)i=(i+1)%3;l=i;JADUAL.push([s,i,i===2?10+2*r():13+3*r()]);s+=170+190*r()}}
 export class Trafik{
  constructor(S,L,U,tex){this.L=L;this.U=U;const mat=new T.MeshLambertMaterial({vertexColors:true}),nm=new T.MeshBasicMaterial({vertexColors:true,fog:false});
   const sp=(c,o)=>{const m=new T.Sprite(new T.SpriteMaterial({map:tex,color:c,blending:T.AdditiveBlending,depthWrite:false,opacity:o,fog:false}));m.renderOrder=7;S.add(m);return m};

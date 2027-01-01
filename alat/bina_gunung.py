@@ -65,5 +65,5 @@ if len(sys.argv)>3:
   out={}
   for nama,(a,b)in zip(('tengah','dekat'),((2450,3050),(5000,5670))):
     best=min(range(a,b),key=lambda i:np.abs(rel[i:i+8]-4).mean());print(nama,'km',best/100,'sudut',rel[best-30:best+80:8].round(),'jarak',np.hypot(*R[best])/1000,LA0+R[best,1]/KY,LO0+R[best,0]/KX);best-=30
-    o=R[best];out[nama]={'km':best/100,'puncak':[round(-o[0],1),round(-o[1],1)],'jalan':[[round(float(q),1)for q in(R[i,0]-o[0],R[i,1]-o[1],Z[i])]for i in range(best-5,best+113)]}
+    o=R[best];out[nama]={'km':best/100,'puncak':[round(-o[0],1),round(-o[1],1)],'jalan':[[round(float(q),1)for q in(R[i,0]-o[0],R[i,1]-o[1],Z[i])]for i in range(best-5,best+323)]}
   json.dump(out,open('data/tempat.json','w'),separators=(',',':'))

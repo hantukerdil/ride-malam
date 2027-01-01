@@ -1,14 +1,14 @@
-// Ride Malam, Peringkat 2.6: 1 km dengan cara main penuh. Fizik, kamera, lampu, kawalan, paparan.
+// Ride Malam, Peringkat 2.7: 3 km dengan cara main penuh. Fizik, kamera, lampu, kawalan, paparan.
 import * as T from 'three';
 import{EffectComposer}from'three/addons/postprocessing/EffectComposer.js';import{RenderPass}from'three/addons/postprocessing/RenderPass.js';import{UnrealBloomPass}from'three/addons/postprocessing/UnrealBloomPass.js';import{OutputPass}from'three/addons/postprocessing/OutputPass.js';
-import{Laluan,binaDunia,PANJANG,LUBANG,MULA,cahayaSprite,rng}from'./dunia.js';import{skuter,penunggang}from'./skuter.js';import{Rentak}from'./rentak.js';import{Trafik}from'./trafik.js';import{Kejadian}from'./kejadian.js';import{Angin}from'./angin.js';import{Bunyi}from'./bunyi.js';import{Zarah}from'./zarah.js';import{Cermin}from'./cermin.js';import{adaPagar}from'./tepi.js';import{muatGunung}from'./gunung.js';
+import{Laluan,binaDunia,cahayaSprite,rng}from'./dunia.js';import{PANJANG,MULA,GERAI}from'./tetapan.js';import{LUBANG,TITIK,acakLubang}from'./lubang.js';import{skuter,penunggang}from'./skuter.js';import{Rentak}from'./rentak.js';import{Trafik,acakTrafik}from'./trafik.js';import{Kejadian}from'./kejadian.js';import{Angin}from'./angin.js';import{Bunyi}from'./bunyi.js';import{Zarah}from'./zarah.js';import{Cermin}from'./cermin.js';import{adaPagar}from'./tepi.js';import{muatGunung}from'./gunung.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),UJI=q.has('uji'),klip=(x,a,b)=>Math.min(b,Math.max(a,x)),hal=(r,dt)=>1-Math.exp(-r*dt);
 const simpan=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},baca=k=>{try{return localStorage.getItem(k)}catch{return null}};
 let bantuan=q.get('bantuan')||baca('bantuan')||'sedikit';
 let tahap=q.get('grafik')||baca('grafik')||'tinggi',mod='menu',skala=1;
 const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:UJI});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.35;R.info.autoReset=false;$('kanvas').append(R.domElement);
 const fc=0x080d15,S=new T.Scene();S.fog=new T.FogExp2(fc,.0185);const C=new T.PerspectiveCamera(56,2,.08,3000);
-const U={uT:{value:0},uTinggi:{value:0},uMot:{value:new T.Vector2()},uLampu:{value:new T.Vector3()},uArah:{value:new T.Vector3(1,0,0)}};
+const U={uT:{value:0},uTinggi:{value:0},uKuat:{value:1},uMot:{value:new T.Vector2()},uLampu:{value:new T.Vector3()},uArah:{value:new T.Vector3(1,0,0)}};
 // persekitaran pantulan malam untuk skuter sahaja
 function persekitaran(){const s=new T.Scene();s.background=new T.Color(.012,.018,.03);const p=(c,i,x,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(...x);m.lookAt(0,0,0);s.add(m)};p(0x7fa4e0,1.5,[-4,5,0],7,2);p(0x6f92d0,1.0,[-3,2,-5],2,4);p(0x6f92d0,1.0,[-3,2,5],2,4);p(0xffd9a0,.3,[6,.5,0],4,2);const g=new T.PMREMGenerator(R),t=g.fromScene(s,.04).texture;g.dispose();return t}
 const ambil=async f=>(await fetch(new URL('../data/'+f,import.meta.url))).json(),data=await ambil('jalan-5km.json'),tempat=q.get('tempat');
@@ -25,27 +25,29 @@ const gE=[-1,1].map(s=>{const m=sp(0xff0806,.34,.3);m.position.set(-.93,.865,s*.
 const kabus=[];{const r=rng(31);for(let i=0;i<16;i++){const m=new T.Sprite(new T.SpriteMaterial({map:W.kabusTex,color:0x5a6c86,transparent:true,depthWrite:false,opacity:.06+r()*.05,fog:false}));m.userData={d:16+i*5.5,w:(r()-.5)*34,y:.6+r()*1.8,f:r()*6.28};const z=13+r()*15;m.scale.set(z,z*.24,1);m.renderOrder=4;kabus.push(m);S.add(m)}}
 // kon lampu dalam kabus: dikira pada resolusi rendah, kemudian ditampal
 const rtB=new T.WebGLRenderTarget(256,144,{type:T.HalfFloatType,depthBuffer:false}),Sb=new T.Scene(),Cb=new T.Camera(),UB={...U,iv:{value:new T.Matrix4()},cam:{value:new T.Vector3()},tanah:{value:new T.Vector4()},nz:U.nz};
-Sb.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:UB,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform mat4 iv;uniform vec3 cam,uLampu,uArah;uniform vec4 tanah;uniform float uT,uTinggi;uniform sampler2D nz;
+Sb.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:UB,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;void main(){v=position.xy;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform mat4 iv;uniform vec3 cam,uLampu,uArah;uniform vec4 tanah;uniform float uT,uTinggi,uKuat;uniform sampler2D nz;
 float ns(vec3 p){vec3 q=p*.11;return texture2D(nz,q.xz+vec2(uT*.012,q.y*.6)).r*.62+texture2D(nz,q.xy*2.3+vec2(q.z*1.7,uT*.02)).g*.38;}
 void main(){vec4 f=iv*vec4(v,1.,1.);vec3 d=normalize(f.xyz/f.w-cam);float st=max(0.,dot(uLampu-cam,uArah)-.2)/max(.2,dot(d,uArah)),s=0.,j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));float c0=mix(.945,.915,uTinggi);
 for(int i=0;i<24;i++){float a=(float(i)+j*.8)/24.,t=pow(a,1.7)*mix(44.,62.,uTinggi),dt=1.7*pow(a+.01,.7)*2.2;vec3 p=cam+d*(st+t);if(dot(p,tanah.xyz)+tanah.w<0.)break;vec3 q=p-uLampu;float r=length(q),c=dot(q/max(r,.01),uArah);float n=ns(p);s+=smoothstep(c0,.998,c)*(.12+1.9*n*n)/(1.+r*r*.03)*exp(-r*.022)*dt;}
-gl_FragColor=vec4(vec3(1.,.86,.62)*s*(.060+.03*uTinggi),1.);}`})));
+gl_FragColor=vec4(vec3(1.,.86,.62)*s*uKuat*(.060+.03*uTinggi),1.);}`})));
 const tampal=new T.Mesh(new T.PlaneGeometry(90,60),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:{value:rtB.texture},r:{value:new T.Vector2()}},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D t;uniform vec2 r;void main(){vec2 u=gl_FragCoord.xy/r,e=vec2(1.3/256.,1.3/144.);vec3 c=texture2D(t,u).rgb*.28;for(int i=0;i<8;i++){float a=float(i)*.785;c+=texture2D(t,u+e*vec2(cos(a),sin(a))*(mod(float(i),2.)+1.)).rgb*.09;}gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`}));tampal.renderOrder=5;tampal.frustumCulled=false;S.add(tampal);
 // trafik, kejadian, angin. Satu lampu titik dikongsi supaya bilangan lampu (dan shader) tidak berubah semasa menunggang
-const trafik=new Trafik(S,L,U,gt),kejadian=new Kejadian(S,L,gt,{takut:n=>takut(n),petua:(t,d)=>{if(d!==undefined&&(pertama||t.length<26))petua(t,d)},tawa:v=>bunyi.tawa(v),jerit:v=>bunyi.jerit(v),amaran:x=>{if(x!==P.amaran){P.amaran=x;$('lampu').classList.toggle('kini',x);$('lTeks').textContent=x?'SEKARANG!':'Lampu tinggi'}},hilangImbang:()=>{m.oleng=1.9;m.gb=1.4;bunyi.jerit(.8);getar([120,40,120]);kilat('#c00a04')},tangkap:()=>{m.tangkap=true;document.body.classList.add('tangkap');lepas();petua('',0);getar([300,60,300])}}),angin=new Angin(S),lampuKongsi=new T.PointLight(0xffe2b8,0,24,1.5);S.add(lampuKongsi);let silau=0;
+const trafik=new Trafik(S,L,U,gt),kejadian=new Kejadian(S,L,gt,{takut:n=>takut(n),petua:(t,d)=>{if(pertama)petua(t,d)},tawa:(p,j)=>bunyi.tawa(p,j),jerit:(v,p)=>bunyi.jerit(v,p),anjing:p=>bunyi.anjing(p),cengkerik:(v,t)=>bunyi.cengkerik(v,t),ht:(s,w)=>W.ht(s,w),trafikDekat:()=>!!trafik.dekat&&trafik.dekat.s-m.s<110,amaran:x=>{if(x!==P.amaran){P.amaran=x;if(!pertama&&x)return;$('lampu').classList.toggle('kini',x);$('lTeks').textContent=x?'SEKARANG!':'Lampu tinggi'}},hilangImbang:k=>{m.oleng=1.9;m.gb=1.4;bunyi.jerit(.8,k);getar([120,40,120]);kilat('#c00a04')},tangkap:()=>{m.tangkap=true;document.body.classList.add('tangkap');lepas();petua('',0);getar([300,60,300])}}),angin=new Angin(S),lampuKongsi=new T.PointLight(0xffe2b8,0,24,1.5);S.add(lampuKongsi);let silau=0;
 const air=new Zarah(S,90,0xa9bfd8,.055,gt,false),api=new Zarah(S,170,0xffa040,.075,gt,true),bunyi=new Bunyi(),cermin=new Cermin(S,K.stereng);api.o.material.color.setRGB(3,1.35,.35);
 S.traverse(o=>{if(o.isLight)o.layers.enable(2)});
 const semprot=(n,v)=>{const c=L.titik(m.s+.7,m.w,.05),h=L.arah(m.s);for(let i=0;i<n;i++){const a=(Math.random()-.5)*2,u=v*(.35+.5*Math.random()),sd=a*2.6;air.pancar(c,Math.cos(h)*u-Math.sin(h)*sd,1+Math.random()*(1+v*.13),Math.sin(h)*u+Math.cos(h)*sd,.7)}};
 const percikApi=(n,s,w,v,kuat=1)=>{const c=L.titik(s,w,.12),h=L.arah(s);for(let i=0;i<n;i++){const u=v*(.2+.7*Math.random())+(Math.random()-.5)*3*kuat,sd=(Math.random()-.5)*6*kuat;api.pancar(c,Math.cos(h)*u-Math.sin(h)*sd,(.6+3.6*Math.random())*kuat,Math.sin(h)*u+Math.cos(h)*sd,.35+.6*Math.random(),c.y-.1)}};
 // ---------- keadaan motor ----------
 const m={},inp={kiri:0,kanan:0,minyak:0,brek:0},V3=()=>new T.Vector3();let masa=0,lampuTinggi=false,hantu=null,tamat=false;
-const TITIK=[0,55,120,185,255,325,385,455,525,595,665,725,780,845,905,960],NYAWA=3;
+const NYAWA=3;
 const P={nyawa:NYAWA,jatuh:0,masa:0,takut:0,bateri:100,titik:0,kebal:0,tamat:null,degup:0};let pertama=baca('petua')!=='1';
 function letakSemula(s){Object.assign(m,{s,w:-1.65,psi:0,yaw:0,v:0,st:0,cd:0,vcd:0,sy:0,vy:0,pt:0,vp:0,gb:0,goc:0,fasa:0,kena:{},put:m.put||0,a:0,kr:0,oleng:0,rebah:0,putar:0,jatuh:null,tangkap:false,lebar:0});cam.siap=false;pasangPenunggang();trafik.dari(s);P.kebal=2.5;gelap(false);document.body.classList.remove('tangkap')}
-function mula(){Object.assign(P,{nyawa:NYAWA,jatuh:0,masa:0,takut:0,bateri:100,titik:0,tamat:null,degup:0});tamat=false;kejadian.semula();letakSemula(0);P.kebal=0;if(lampuTinggi)tukarLampu(false);$('tamat').hidden=true;petua('',0)}
+/** setiap pusingan: lubang, trafik dan kejadian dirawak semula */
+let benih=+q.get('benih')||0;
+function mula(){const r=rng(benih||Math.random()*1e9|0);acakLubang(r,L);acakTrafik(r);W.kemas(0,true);kejadian.pertama=pertama;Object.assign(P,{nyawa:NYAWA,jatuh:0,masa:0,takut:0,bateri:100,titik:0,tamat:null,degup:0});tamat=false;kejadian.semula(r);letakSemula(0);P.kebal=0;if(lampuTinggi)tukarLampu(false);$('tamat').hidden=true;petua('',0)}
 const cam={w:0,j:4,tw:0,psi:0,lj:0,siap:false,r:0};
 // ---------- fizik tunggangan: arah motor bebas daripada jalan, pemain mesti membelok ----------
 const GENGGAM=6.4; // m/s^2 ke sisi pada jalan basah
@@ -53,7 +55,7 @@ const GENGGAM=6.4; // m/s^2 ke sisi pada jalan basah
 const lajuMaks=g=>g>=0?27.8-8.4*Math.min(1,g/.08):27.8+4.15*Math.min(1,-g/.05);
 function langkah(dt){if(m.jatuh){langkahJatuh(dt);zarah(dt);return}
  const jl=mod==='main',bebas=jl&&!tamat&&!m.tangkap,v0=m.v;let gas=bebas?inp.minyak:0,brk=bebas?inp.brek:m.tangkap?1:0;const arah=bebas?inp.kanan-inp.kiri:0;
- if(tamat){const vt=Math.sqrt(2*6.5*Math.max(0,m.henti-m.s));if(m.v>vt)brk=1;else if(m.v<5&&m.henti-m.s>1)gas=.5;if(m.henti-m.s<.6)brk=1}
+ if(tamat){const vt=Math.sqrt(2*m.reda*Math.max(0,m.henti-m.s));if(m.v>vt)brk=Math.max(1,m.reda/6);else if(m.v<5&&m.henti-m.s>1)gas=.5;if(m.henti-m.s<.6)brk=1}
  m.st+=(arah-m.st)*hal(arah?6.5:10,dt);const g=L.cerun(m.s),k=L.lengkung(m.s),sin=9.81*Math.sin(Math.atan(g)),vm=lajuMaks(g);
  let a=gas?(m.v<vm?5*gas*(1-(m.v/vm)**1.7):-(m.v-vm)*.4):-(m.v>.5?.75:0)-.0011*m.v*m.v-(m.v>.3?sin:0);a-=brk*7.8*(m.v>.02?1:0);
  const luar=Math.abs(m.w)-3.55;if(luar>0&&m.v>3){a-=3.2;m.gb=Math.max(m.gb,klip(m.v/22,0,1)*.4)}m.v=klip(m.v+a*dt,0,33);if(!gas&&m.v<.12)m.v=0;
@@ -68,8 +70,8 @@ function langkah(dt){if(m.jatuh){langkahJatuh(dt);zarah(dt);return}
  // suspensi
  const ac=(m.v-v0)/dt;m.a+=(ac-m.a)*hal(9,dt);m.vp+=((m.a*.0085-m.pt)*120-m.vp*12)*dt;m.pt+=m.vp*dt;m.vy+=(-m.sy*190-m.vy*13)*dt;m.sy=klip(m.sy+m.vy*dt,-.14,.10);
  if(bebas)tepiJalan(dt);if(m.jatuh)return;
- for(let i=0;i<LUBANG.length;i++){const h=LUBANG[i];if(Math.abs(h.s-m.s)>4)continue;for(const[n,o]of[['d',.72],['b',-.72]]){const id=i+n,dl=Math.hypot((m.s+o-h.s)/h.a,(m.w-h.w)/(h.b+.1));if(dl<1&&!m.kena[id]){m.kena[id]=1;const f=klip((m.v-1)/19,0,1);bunyi.lubang(f);semprot(10+f*26|0,m.v);
-  if(bebas&&n==='d'&&(m.v>18&&Math.abs(m.w-h.w)<(h.b+.1)*.75||m.v>15&&Math.abs(m.cd)>.32)){jatuhkan('lubang',Math.sign(m.cd)||1);return}
+ for(let i=0;i<LUBANG.length;i++){const h=LUBANG[i];if(Math.abs(h.s-m.s)>4)continue;for(const[n,o]of[['d',.72],['b',-.72]]){const id=i+n,dl=Math.hypot((m.s+o-h.s)/h.a,(m.w-h.w)/(h.b+.1));if(dl<1&&!m.kena[id]){m.kena[id]=1;const f=klip((m.v-1)/19,0,1)*h.z;bunyi.lubang(f);if(h.air)semprot(10+f*26|0,m.v);
+  if(bebas&&n==='d'&&h.z>.6&&(m.v>(h.z===1?18:23)&&Math.abs(m.w-h.w)<(h.b+.1)*.75||h.z===1&&m.v>15&&Math.abs(m.cd)>.32)){jatuhkan('lubang',Math.sign(m.cd)||1);return}
   m.vy-=.6+3.2*f;m.vp+=(n==='d'?-1:1)*(.5+2.5*f);if(f>.12){m.goc=Math.max(m.goc,.25+f);m.gb=Math.max(m.gb,.45+1.15*f);m.v*=1-.12*f;if(f>.55)m.oleng=Math.max(m.oleng,.5*f);getar(40+80*f)}}}}
  if(jl&&!m.tangkap){const kl=trafik.maju(dt,m);if(kl&&!tamat){if(P.kebal<=0){jatuhkan('kenderaan',-1);return}kl.kena=false}}
  if(bebas){P.masa+=dt;P.kebal-=dt;for(const t of TITIK)if(t<=m.s&&t>P.titik)P.titik=t;if(m.s>=PANJANG)menang()}
@@ -100,8 +102,8 @@ function letakPenunggang(){const j=m.jatuh,h=L.arah(j.s);L.titik(j.s,j.w,j.y,gul
 const eu=new T.Euler();
 // ---------- peraturan: ketakutan, bateri, menang, kalah ----------
 function takut(n){if(tamat||m.jatuh)return;P.takut=klip(P.takut+n,0,100);if(P.takut>=100&&!m.tangkap)kalah('takut')}
-function menang(){tamat=true;m.henti=m.s+Math.max(17,m.v*m.v/13);P.tamat='menang';kejadian.berhenti();bunyi.menang();petua('Selamat!',2);tandaPetua();panel('Sampai ke gerai!','Kau selamat sampai. Kopi panas menunggu.',3600)}
-function kalah(k){tamat=true;m.henti=m.s+m.v*m.v/12;P.tamat=k;kejadian.berhentiSerang();gelap(true);const[a,b]={nyawa:['Nyawa habis','Brek awal sebelum selekoh, dan elak lubang bila laju.'],takut:['Ketakutan menguasai kau','Halau dia dengan lampu tinggi bila butang menyala.'],tangkap:['Balan-balan dapat kau','Pecut bila dia di belakang. Jangan brek terlalu lama.']}[k];panel(a,b,k==='nyawa'?250:900)}
+function menang(){tamat=true;m.henti=GERAI-8;m.reda=Math.max(6,m.v*m.v/2/(m.henti-m.s)*1.03);P.tamat='menang';kejadian.berhenti();bunyi.menang();petua('Selamat!',2);tandaPetua();panel('Sampai ke gerai!','Kau selamat sampai. Kopi panas menunggu.',3600)}
+function kalah(k){tamat=true;m.henti=m.s+m.v*m.v/12;m.reda=6.5;P.tamat=k;tandaPetua();kejadian.berhentiSerang();gelap(true);const[a,b]={nyawa:['Nyawa habis','Brek awal sebelum selekoh, dan elak lubang bila laju.'],takut:['Ketakutan menguasai kau','Halau dia dengan lampu tinggi bila mukanya sudah dekat.'],tangkap:['Balan-balan dapat kau','Pecut bila dia di belakang. Jangan brek terlalu lama.']}[k];panel(a,b,k==='nyawa'?250:900)}
 let giliran=0;
 function panel(tajuk,nota,lewat){const g=++giliran;setTimeout(()=>{if(g!==giliran||!tamat)return;$('tTajuk').textContent=tajuk;$('tNota').textContent=nota;$('tMasa').textContent=Math.floor(P.masa/60)+':'+String(Math.floor(P.masa%60)).padStart(2,'0');$('tJatuh').textContent=P.jatuh;$('tJarak').textContent=Math.min(PANJANG,Math.floor(m.s))+' m';$('tamat').hidden=false;lepas()},UJI?0:lewat)}
 function tandaPetua(){pertama=false;simpan('petua','1')}
@@ -130,12 +132,15 @@ function letak(dt){const h=L.arah(m.s),g=Math.atan(L.cerun(m.s)),gy=m.goc*Math.s
  isi.position.copy(C.position).lerp(motor.position,.25);isi.position.y+=.7;isi.intensity=m.tangkap?.12:19;bulan.intensity=m.tangkap?.06:.42;W.langit.position.copy(C.position);gunung?.kemas(C.position,masa);
  for(const k of kabus){const u=k.userData;let d=((u.d-m.s)%92+92)%92+9;L.titik(Math.min(L.max-2,m.s+d),u.w,u.y+.25*Math.sin(masa*.3+u.f),k.position);k.position.y+=Math.sin(masa*.2+u.f)*.2;k.material.opacity=.085*ss(9,22,d)*(1-ss(70,100,d))*(u.w>-20?1:.6);k.visible=m.s+d<L.max-2}}
 function suasana(dt){trafik.lukis(C,m);const k=trafik.dekat;
- if(mod==='main'){if(m.tangkap){if(kejadian.tangkap(dt,C,masa,lampuKongsi)&&!tamat)kalah('tangkap')}else if(!tamat&&!m.jatuh){kejadian.kemas(dt,m,masa,lampuKongsi,lampuTinggi);if(!kejadian.sibuk&&P.takut>0)P.takut=Math.max(0,P.takut-.9*dt)}
+ if(mod==='main'){if(m.tangkap){if(kejadian.tangkap(dt,C,masa,lampuKongsi)&&!tamat)kalah('tangkap')}else if(!tamat&&!m.jatuh){kejadian.kemas(dt,m,masa,lampuKongsi,lampuTinggi,C);if(!kejadian.sibuk&&P.takut>0)P.takut=Math.max(0,P.takut-.6*dt)}
   // bateri lampu tinggi
   if(lampuTinggi&&!tamat){P.bateri-=38*dt;if(P.bateri<=0){P.bateri=0;tukarLampu(false)}}else P.bateri=Math.min(100,P.bateri+13*dt);
-  if(petuaT>0&&(petuaT-=dt)<=0)petua('',0);if(P.takut>45&&!tamat&&(P.degup-=dt)<=0){P.degup=1.25-.75*P.takut/100;bunyi.degup(.25+.5*P.takut/100)}}
- cermin.letak(dt,mod==='main'&&kejadian.mod==='kejar'&&!m.jatuh,L,m,C);
- if(!kejadian.sibuk){lampuKongsi.color.setHex(0xffe2b8);lampuKongsi.distance=24;if(k){const d=k.s-m.s;L.titik(k.s-k.pj/2-2.2,k.w,1.1,lampuKongsi.position);lampuKongsi.intensity=9*klip((70-d)/40,0,1)*klip((d+4)/5,0,1)}else if(m.s>880){L.titik(1031,5.2,2.3,lampuKongsi.position);lampuKongsi.distance=30;lampuKongsi.intensity=34}else lampuKongsi.intensity=0}
+  if(petuaT>0&&(petuaT-=dt)<=0)petua('',0);
+  // degupan: makin laju dan kuat bila dia makin dekat
+  const hp=tamat&&!m.tangkap||m.jatuh?0:Math.max(kejadian.dekat,(P.takut-40)/90);P.degup-=dt;if(hp>.08&&P.degup<=0){P.degup=1.15-.79*Math.min(1,hp);bunyi.degup(.16+.5*hp)}P.degup=Math.min(P.degup,1.15-.79*Math.max(0,Math.min(1,hp)))}
+ U.uKuat.value=kejadian.kelip;spot.intensity=900*kejadian.kelip;gD.material.opacity=.28*kejadian.kelip;
+ cermin.letak(dt,mod==='main'&&kejadian.cermin&&!m.jatuh&&!tamat,L,m,C,kejadian.jarak);
+ if(!kejadian.sibuk){lampuKongsi.color.setHex(0xffe2b8);lampuKongsi.distance=24;if(k){const d=k.s-m.s;L.titik(k.s-k.pj/2-2.2,k.w,1.1,lampuKongsi.position);lampuKongsi.intensity=9*klip((70-d)/40,0,1)*klip((d+4)/5,0,1)}else if(m.s>PANJANG-130){L.titik(GERAI-2,5.2,2.3,lampuKongsi.position);lampuKongsi.distance=30;lampuKongsi.intensity=34}else lampuKongsi.intensity=0}
  silau+=(trafik.silau-silau)*hal(trafik.silau>silau?9:2.2,dt);R.toneMappingExposure=1.35*(1-.34*silau)}
 // ---------- render ----------
 let komp,bloom,adegan=S,kamera=C;
@@ -152,7 +157,7 @@ let P2=null;const pusing={x:.25,y:0,z:1,seret:null,buka:0,sb:0,lari:0};
 async function sediaHantu(){const{muatHantu}=await import('./hantu.js');hantu=await muatHantu();hantu.group.remove(hantu.light);kejadian.pasang(hantu);kejadian.cerah(.16);
  const s=new T.Scene();s.fog=new T.FogExp2(0x05060a,.05);s.background=new T.Color(0x03050a);const a=new T.DirectionalLight(0xc4d4ff,1.15);a.position.set(-2.5,2,4);const b=new T.DirectionalLight(0x5f86d8,1.7);b.position.set(3,2.5,-3);s.add(a,b,new T.HemisphereLight(0x8094b8,0x300808,.35));const g=sp(0xff1206,4,.16);g.position.set(0,-.6,-1);g.renderOrder=-1;s.add(g);P2={s,c:new T.PerspectiveCamera(30,2,.05,60),g}}
 /** lukis semua benda sekali di belakang skrin supaya shader dan tekstur sudah siap sebelum menunggang */
-function panaskan(){if(!hantu)return;const g=hantu.group,v=[];if(g.parent!==S)return;S.traverse(o=>{if(!o.visible){v.push(o);o.visible=true}});const a=adegan,k=kamera;adegan=S;kamera=C;L.titik(m.s+8,0,2,g.position);cermin.lukis(R,S,true);lukis();for(const o of v)o.visible=false;adegan=a;kamera=k}
+function panaskan(){if(!hantu)return;const g=hantu.group,v=[];if(g.parent!==S)return;S.traverse(o=>{if(!o.visible){v.push(o);o.visible=true}});const a=adegan,k=kamera;adegan=S;kamera=C;L.titik(m.s+8,0,2,g.position);hantu.head.frustumCulled=false;cermin.lukis(R,S,true);lukis();hantu.head.frustumCulled=true;for(const o of v)o.visible=false;adegan=a;kamera=k}
 function bukaHantu(){if(!hantu)return;P2.s.add(hantu.group);hantu.group.add(hantu.light);kejadian.cerah(1);hantu.light.position.set(.02,-.5,.42);hantu.group.visible=true;hantu.group.scale.setScalar(1);mod='hantu';adegan=P2.s;kamera=P2.c;papar()}
 function pulangHantu(){if(hantu&&hantu.group.parent!==S){hantu.group.remove(hantu.light);kejadian.cerah(.16);S.add(hantu.group);hantu.group.visible=false}}
 const kadar=V3();let yLama=0;
@@ -176,7 +181,7 @@ function papar(){document.body.dataset.mod=mod;$('mGrafik').textContent=$('jGraf
 function tukarBantu(){bantuan=bantuan==='sedikit'?'tiada':'sedikit';simpan('bantuan',bantuan);papar()}
 function tukarGrafik(){tahap=tahap==='tinggi'?'rendah':'tinggi';skala=1;simpan('grafik',tahap);saiz();panaskan();papar()}
 function lepas(){for(const k in inp)inp[k]=0;document.querySelectorAll('.b').forEach(e=>e.classList.remove('on'))}
-async function mainkan(){pulangHantu();mula();lepas();mod='main';if(!UJI){bunyi.mula();angin.mulaBunyi(bunyi)}giliran++;if(pertama)petua('Tekan kiri atau kanan ikut selekoh. Brek sebelum masuk.',4.5);adegan=S;kamera=C;papar();if(!UJI)try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}
+async function mainkan(){pulangHantu();mula();lepas();mod='main';if(!UJI){bunyi.mula();bunyi.cengkerik(1,1.5);angin.mulaBunyi(bunyi)}giliran++;if(pertama)petua('Tekan kiri atau kanan ikut selekoh. Brek sebelum masuk.',4.5);adegan=S;kamera=C;papar();if(!UJI)try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}
 const menu=()=>{giliran++;pulangHantu();lepas();mula();mod='menu';adegan=S;kamera=C;pusing.buka=0;papar()};
 // sentuhan: jari boleh digelongsor antara butang kiri dan kanan
 const jari=new Map(),kiraJari=()=>{for(const k in inp)inp[k]=0;for(const k of jari.values())if(k)inp[k]=1;document.querySelectorAll('.b[data-k]').forEach(e=>e.classList.toggle('on',!!inp[e.dataset.k]))};
@@ -191,5 +196,5 @@ $('hSerang').onclick=()=>{pusing.buka=pusing.buka?0:1;$('hSerang').textContent=p
 R.domElement.addEventListener('pointerdown',e=>{pusing.seret=e.clientX});addEventListener('pointermove',e=>{if(pusing.seret!=null&&mod==='hantu'){pusing.x+=(e.clientX-pusing.seret)*.008;pusing.seret=e.clientX}});addEventListener('pointerup',()=>pusing.seret=null);
 addEventListener('resize',ubahSkala);document.addEventListener('visibilitychange',()=>{if(document.hidden){bunyi.senyap();jari.clear();lepas();if(mod==='main'){mod='jeda';papar()}}});
 mula();saiz();papar();await sediaHantu().catch(e=>console.warn('Balan-balan gagal dimuat',e));jalan(.016);panaskan();jalan(.016);$('muat').hidden=true;
-if(UJI)window.RM={gunung,P,tukarLampu,bantu:x=>{bantuan=x},bunyi,Bunyi,cermin,lajuMaks,trafik,kejadian,hantu,W,U,R,S,suasana,masa:()=>masa,m,C,motorPos:()=>motor.position,inp,langkah,letak,jalan,lukis,mainkan,bukaHantu,pusing,info:R.info,L,setLampu:v=>{if(lampuTinggi!==v)tukarLampu()},tutupTamat:()=>{$('tamat').hidden=true}};else requestAnimationFrame(bingkai);
+if(UJI)window.RM={LUBANG,TITIK,pertama:x=>{pertama=x;kejadian.pertama=x},benih:x=>{benih=x},gunung,P,tukarLampu,bantu:x=>{bantuan=x},bunyi,Bunyi,cermin,lajuMaks,trafik,kejadian,hantu,W,U,R,S,suasana,masa:()=>masa,m,C,motorPos:()=>motor.position,inp,langkah,letak,jalan,lukis,mainkan,bukaHantu,pusing,info:R.info,L,setLampu:v=>{if(lampuTinggi!==v)tukarLampu()},tutupTamat:()=>{$('tamat').hidden=true}};else requestAnimationFrame(bingkai);
 document.documentElement.dataset.sedia='1';
