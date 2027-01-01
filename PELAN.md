@@ -11,7 +11,11 @@
 - Potongan 5 km sebenar "Jalan Tamparuli-Kundasang", kira-kira km 12.5 hingga 17.5 dari Tamparuli.
 - Data: `data/jalan-5km.json`. Bentuk daripada OpenStreetMap, bukit daripada data ketinggian terbuka.
 - Peringkat 2.5 memakai 1 km bermula 2.44 km dalam potongan ini.
-- Kinabalu: arahnya ikut laluan, tetapi bentuk dan tingginya digayakan supaya lebar, bergerigi dan dominan.
+- Kinabalu: dibina daripada data ketinggian sebenar (SRTM 1 saat lengkung melalui AWS Terrain Tiles) di lokasi sebenar, jadi arahnya berubah ikut kedudukan di jalan. `alat/bina_gunung.py` menghasilkan `assets/gunung.bin`.
+  - Digayakan: batu puncak ditajamkan dengan kod, dan ketinggian dibesarkan 1.35x dari jauh, 1.1x bila dekat.
+  - Tebing dan pokok di garis penglihatan ke gunung direndahkan. Dalam dunia sebenar, bukit dekat menutup gunung di sebahagian jalan ini.
+  - Warna batu, cahaya bulan, kabus dan awan dijana kod; tiada gambar rujukan dalam repo.
+  - Pratonton tempat lain di jalan sebenar: `?tempat=tengah` (km 29) dan `?tempat=dekat` (km 51).
 - Pemanduan di lorong kiri.
 
 ## Peristiwa
