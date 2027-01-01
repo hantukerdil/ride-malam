@@ -11,12 +11,14 @@ function lori(){const b=new Bentuk(),n=new Bentuk(),w=0x3f6b7d;b.tirus(1.55,1.75
  b.tirus(4.1,1.25,2.0,.15,.15,.62,0x3d5138,-.95,2.3,0);
  for(const z of[-.84,.84]){roda(b,2.0,z,.44,.26);roda(b,-1.9,z,.44,.42);b.kotak(.06,.34,.2,hitam,2.9,1.85,z*1.42);n.kotak(.05,.2,.3,[3.2,2.9,2.2],2.99,.98,z*.92)}for(const z of[-.6,0,.6])n.kotak(.05,.05,.12,[1.6,.7,.15],2.72,2.46,z);return{b,n,pj:6.2,lb:2.15,lampu:[3.05,.98,.77]}}
 /** jadual: kenderaan muncul 190 m di hadapan bila penunggang melepasi m */
-const JADUAL=[[45,0,15],[150,2,11],[262,1,16],[300,0,14],[455,2,10],[545,1,14],[630,0,15],[850,2,11],[872,1,13]];
+const JADUAL=[[45,0,15],[150,2,11],[345,1,14],[455,2,10],[505,0,15],[725,1,13]];
 export class Trafik{
  constructor(S,L,U,tex){this.L=L;this.U=U;const mat=new T.MeshLambertMaterial({vertexColors:true}),nm=new T.MeshBasicMaterial({vertexColors:true,fog:false});
   const sp=(c,o)=>{const m=new T.Sprite(new T.SpriteMaterial({map:tex,color:c,blending:T.AdditiveBlending,depthWrite:false,opacity:o,fog:false}));m.renderOrder=7;S.add(m);return m};
   this.k=[kereta(0x8d9298),kereta(0x5a1f1d),lori()].map(d=>{const g=new T.Group();g.add(new T.Mesh(d.b.jadi(),mat),new T.Mesh(d.n.jadi(),nm));g.rotation.order='YZX';S.add(g);g.visible=false;return{...d,g,aktif:false,s:0,w:1.85,v:0,kena:false,sl:[-1,1].map(()=>sp(0xfff0d4,.9)),sb:sp(0xffe2b8,.5)}});this.semula()}
  semula(){this.j=0;this.silau=0;this.dekat=null;for(const k of this.k){k.aktif=false;this.sorok(k)}}
+ /** selepas jatuh: kosongkan jalan, jadualkan semula dari titik semak */
+ dari(s){this.semula();while(this.j<JADUAL.length&&JADUAL[this.j][0]<s)this.j++}
  sorok(k){k.g.visible=false;k.sb.visible=false;k.sl.forEach(x=>x.visible=false)}
  maju(dt,m){while(this.j<JADUAL.length&&m.s>=JADUAL[this.j][0]){const[,i,v]=JADUAL[this.j++],k=this.k[i];if(!k.aktif)Object.assign(k,{aktif:true,s:m.s+190,v,w:i===2?1.9:1.8,kena:false})}
   let langgar=null;for(const k of this.k)if(k.aktif){k.s-=k.v*dt;if(k.s<m.s-16||k.s<this.L.min+12)k.aktif=false;if(!k.kena&&Math.abs(k.s-m.s)<k.pj/2+.75&&Math.abs(k.w-m.w)<k.lb/2+.36){k.kena=true;langgar=k}}return langgar}

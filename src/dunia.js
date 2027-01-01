@@ -54,11 +54,11 @@ uniform sampler2D nz;uniform vec4 lub[4],ker[3];uniform float uT,uTinggi;uniform
    totalEmissiveRadiance+=vec3(1.,.82,.56)*gSinar*gBasah*F*(.55+1.3*max(0.,rip+.15))*(1.-gAir*.45);
    for(int i=0;i<3;i++){vec2 e=R-ker[i].xy;float z=-e.y;if(ker[i].z>0.&&z>0.){float j=exp(-z*.045)*ker[i].z;totalEmissiveRadiance+=vec3(1.,.90,.74)*j*(smoothstep(0.,5.,z)*exp(-pow(e.x/(1.1+z*.14),2.))*(.022+.05*gBasah)+exp(-pow(abs(abs(e.x)-.62)/(.16+z*.012),2.))*(.018+gBasah*F*(.42+.9*rip)));}}
    totalEmissiveRadiance+=vec3(1.,.01,.008)*exp(-dot(d-vec2(0.,-1.5),d-vec2(0.,-1.5))*1.5)*(.006+.075*gBasah);}`)};
-  const o=new T.Mesh(g,m);o.frustumCulled=false;S.add(o)}
+  const o=new T.Mesh(g,m);o.frustumCulled=false;o.layers.enable(2);S.add(o)}
  // ---- tanah: tebing kiri naik, kanan jatuh ke lembah ----
  const ht=(s,w)=>{const d=Math.abs(w)-3.72,n=Math.sin(s*.11+w*.13)*.5+Math.sin(s*.047-w*.21+2)*.5+Math.sin(s*.31+w*.5)*.18;if(d<=0)return-.08;return w<0?-.10-.25*ss(0,.5,d)*(1-ss(.6,1.5,d))+Math.max(0,d-1)**.93*.36+n*.55*ss(1,6,d):-.10+.1*ss(.2,1,d)-Math.max(0,d-1.6)**1.05*.27+n*.6*ss(2,8,d)};
  {const W=[-46,-36,-27,-20,-15,-11,-8.5,-6.8,-5.6,-4.8,-4.2,-3.7,3.7,4.2,5,6.2,8,11,15,21,29,38,48],p=[],ix=[],c=[],nS=Math.floor((L.n-1)/2.5),m=W.length;for(let i=0;i<=nS;i++){const s=i*2.5-EKOR;W.forEach((w,j)=>{const q=L.tanah(s,w,ht(s,w));p.push(q.x,q.y,q.z);const k=.7+.6*r(),d=Math.abs(w)-3.7;d<1?c.push(.042*k,.036*k,.026*k):c.push(.017*k,.027*k,.013*k);if(i&&j<m-1&&j!=11){const a=(i-1)*m+j;ix.push(a,a+m,a+1,a+1,a+m,a+m+1)}})}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();if(g.attributes.normal.getY(m*9+5)<0){g.setIndex(ix.reverse());g.computeVertexNormals()}const o=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));o.frustumCulled=false;S.add(o)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();if(g.attributes.normal.getY(m*9+5)<0){g.setIndex(ix.reverse());g.computeVertexNormals()}const o=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true}));o.frustumCulled=false;o.layers.enable(2);S.add(o)}
  // ---- pokok: 3 jenis, instanced ----
  const tex=daun(),crown=new T.MeshLambertMaterial({map:tex,alphaTest:.45,side:T.DoubleSide}),bark=new T.MeshLambertMaterial({color:0x4a3a2c});
  const jenis=[0,1,2].map(v=>{const q=rng(40+v),H=1,tr=[],cr=[],bx=(q()-.5)*.16,bz=(q()-.5)*.16;{const g=new T.CylinderGeometry(.006,.019,H,7,5);const a=g.attributes.position;for(let i=0;i<a.count;i++){const y=a.getY(i)+.5;a.setXYZ(i,a.getX(i)+bx*y*y,y,a.getZ(i)+bz*y*y)}g.computeVertexNormals();tr.push(g)}
@@ -95,6 +95,7 @@ uniform sampler2D nz;uniform vec4 lub[4],ker[3];uniform float uT,uTinggi;uniform
  {const q=rng(77),k=[];let d=[...KINABALU];const halus=(l,a)=>{const o=[l[0]];for(let i=1;i<l.length;i++){const[x0,y0]=l[i-1],[x1,y1]=l[i],m=(y0+y1)/2;o.push([(x0+x1)/2+(q()-.5)*.25*(x1-x0),m+(q()-.5)*a*Math.min(1,(x1-x0)*.5)*(.25+m/17)],l[i])}return o};d=halus(halus(halus(d,1.5),.5),.22);rabung(d,1000,-18,[.0034,.0052,.0092],[.0085,.0135,.0225],1.5)}
  rabung(data.rabung_darjah.map(([a,e],i)=>[a*1.35,Math.max(.25,Math.min(2.7,1.1+e*.16+.5*Math.sin(a*.33)+.18*Math.sin(a*1.7)))]),900,-17,[.0025,.0040,.0065],[.0055,.0085,.014],0);
  const tepi=binaTepi(S,L,U,ht);ketul.push(...tepi);const H0=L._(L.hl,150);let lama=-1e9;
+ langit.traverse(o=>o.layers.enable(2));
  return{langit,ht,kabusTex:cahayaSprite(),
   /** sembunyikan yang jauh, pilih 4 lubang terdekat, pusing gunung perlahan supaya sentiasa di hadapan */
   kemas(s){langit.rotation.y=-(L._(L.hl,s)-H0)*.85;if(Math.abs(s-lama)<2)return;lama=s;for(const k of ketul)k.o.visible=k.b>s-9&&k.a<s+k.d;let i=LUBANG.findIndex(h=>h.s>s-8);if(i<0)i=LUBANG.length;for(let j=0;j<4;j++){const h=LUBANG[i+j];h?U.lub.value[j].set(h.w,h.s,h.b,h.a):U.lub.value[j].set(0,-999,1,1)}}}}

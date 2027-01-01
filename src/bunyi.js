@@ -1,0 +1,20 @@
+// Semua kesan bunyi dijana kod (WebAudio). Tiada fail rakaman.
+export class Bunyi{
+ constructor(){this.ac=null}
+ /** ac boleh diberi untuk ujian (OfflineAudioContext) */
+ mula(ac){try{if(!this.ac){const a=this.ac=ac||new AudioContext(),k=a.createDynamicsCompressor();k.threshold.value=-10;k.ratio.value=8;this.out=a.createGain();this.out.gain.value=.8;this.out.connect(k).connect(a.destination);const n=a.sampleRate*2,b=this.derau=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+   // gema lembah
+   const g=this.gema=a.createGain(),l=a.createDelay(1),f=a.createGain(),p=a.createBiquadFilter();l.delayTime.value=.31;f.gain.value=.42;p.frequency.value=1700;g.connect(l);l.connect(p).connect(f).connect(l);f.connect(this.out)}if(!ac)this.ac.resume()}catch{this.ac=null}}
+ senyap(){this.ac?.suspend()}
+ env(v,t,naik,tahan,turun,ke=this.out){const g=this.ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+naik);g.gain.setValueAtTime(v,t+naik+tahan);g.gain.exponentialRampToValueAtTime(.0001,t+naik+tahan+turun);g.connect(ke);return g}
+ nada(j,f0,f1,t,d,g){const o=this.ac.createOscillator();o.type=j;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);o.connect(g);o.start(t);o.stop(t+d+.05);return o}
+ desah(j,f,q,t,d,g){const s=this.ac.createBufferSource(),b=this.ac.createBiquadFilter();s.buffer=this.derau;s.loop=true;b.type=j;b.frequency.value=f;b.Q.value=q;s.connect(b).connect(g);s.start(t,Math.random());s.stop(t+d);return b}
+ hentam(){if(!this.ac)return;const t=this.ac.currentTime;this.nada('sine',120,32,t,.4,this.env(1,t,.003,.05,.4));this.desah('lowpass',1900,.6,t,.6,this.env(.95,t,.002,.06,.45));for(const[f,v,d]of[[317,.13,.7],[523,.11,.55],[871,.09,.8],[1393,.07,.5],[2210,.05,.35]])this.nada('square',f,f*.97,t+.01,d,this.env(v,t+.01,.002,.01,d));this.desah('bandpass',2600,1.4,t+.18,1.4,this.env(.34,t+.18,.05,.35,.9));this.nada('sine',95,38,t+.42,.25,this.env(.6,t+.42,.004,.02,.25))}
+ lubang(f){if(!this.ac)return;const t=this.ac.currentTime;this.nada('sine',95,40,t,.18,this.env(.35+.5*f,t,.003,.02,.2));this.desah('lowpass',700,.7,t,.2,this.env(.2+.4*f,t,.002,.02,.14))}
+ geser(){if(!this.ac)return;const t=this.ac.currentTime;this.desah('bandpass',3100,2,t,.3,this.env(.22,t,.02,.08,.18))}
+ /** mengilai: deretan "hi" yang menurun, bergema */
+ tawa(v=.5){if(!this.ac)return;const t0=this.ac.currentTime,g=this.ac.createGain();g.gain.value=v;g.connect(this.out);g.connect(this.gema);let t=t0;for(let i=0;i<11;i++){const u=i/10,f=880-430*u+40*Math.sin(i*2.1),d=.10+.05*u,e=this.env(.55*(1-.45*u),t,.014,d*.35,d*.9,g);for(const[c,q,a]of[[1000,5,1],[2700,7,.8]]){const b=this.ac.createBiquadFilter(),h=this.ac.createGain();b.type='bandpass';b.frequency.value=c;b.Q.value=q;h.gain.value=a*1.7;b.connect(h).connect(e);this.nada('sawtooth',f*1.18,f*.82,t,d*1.3,b)}this.desah('bandpass',3200,1.5,t,d,this.env(.05,t,.01,d*.2,d*.5,g));t+=d+.045+.05*u}}
+ jerit(v=.7){if(!this.ac)return;const a=this.ac,t=a.currentTime,g=this.env(v*.5,t,.03,.5,.7);g.connect(this.gema);const b=a.createBiquadFilter();b.type='bandpass';b.frequency.value=1900;b.Q.value=.9;b.connect(g);const vb=a.createOscillator(),vg=a.createGain();vb.frequency.value=23;vg.gain.value=70;vb.connect(vg);vb.start(t);vb.stop(t+1.3);for(const k of[1,1.49,2.03]){const o=this.nada('sawtooth',420*k,1180*k,t,.28,b);o.frequency.exponentialRampToValueAtTime(560*k,t+1.25);vg.connect(o.frequency);o.stop(t+1.3)}this.desah('bandpass',2800,.8,t,1.2,this.env(v*.25,t,.02,.4,.6))}
+ degup(v){if(!this.ac)return;const t=this.ac.currentTime;this.nada('sine',62,40,t,.14,this.env(v,t,.01,.03,.13));this.nada('sine',55,36,t+.2,.14,this.env(v*.7,t+.2,.01,.03,.13))}
+ klik(hidup=true){if(!this.ac)return;const t=this.ac.currentTime;this.nada('square',hidup?1500:700,hidup?1400:380,t,.04,this.env(.09,t,.002,.01,.04))}
+ menang(){if(!this.ac)return;const t=this.ac.currentTime;[392,494,587,784].forEach((f,i)=>{const g=this.env(.2,t+i*.15,.01,.1,.7);g.connect(this.gema);this.nada('triangle',f,f*1.001,t+i*.15,.8,g)})}}

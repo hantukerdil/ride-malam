@@ -3,7 +3,8 @@
 ## Peringkat
 1. **Pelan dan gambar konsep** (`konsep/`): diluluskan, kemudian motor dan hantu ditukar ikut gambar rujukan pemilik.
 2. **300 m jalan**: boleh ditunggang, butang sentuh, lampu, kabus, jalan basah, 3 lubang berair, grafik Rendah/Tinggi: siap, menunggu kelulusan.
-   - **Peringkat 2.5** (siap, menunggu kelulusan): 1 km, rentak frame sekata dengan had 60/90 FPS, trafik depan, rumah, gerai, papan tanda, pagar, balan-balan pada 400 m dan 800 m, angin.
+   - **Peringkat 2.5** (diluluskan): 1 km, rentak frame sekata dengan had 60/90 FPS, trafik depan, rumah, gerai, papan tanda, pagar, balan-balan pada 400 m dan 800 m, angin.
+   - **Peringkat 2.6** (siap, menunggu kelulusan): stereng sendiri dengan Bantuan selekoh, had laju ikut cerun, jatuh dan 3 nyawa, meter Ketakutan, KACAU/SERANG/KEJAR, bateri lampu tinggi, cermin sisi, gerai tamat. Bunyi dijana kod (`src/bunyi.js`).
 3. **5 km penuh**: kerosakan motor, trafik, hantu, cermin sisi, bunyi, radio MP3, gerai penamat.
 
 ## Jalan
