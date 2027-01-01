@@ -7,7 +7,8 @@
    - **Peringkat 2.6** (diluluskan): stereng sendiri dengan Bantuan selekoh, had laju ikut cerun, jatuh dan 3 nyawa, meter Ketakutan, KACAU/SERANG/KEJAR, bateri lampu tinggi, cermin sisi, gerai tamat. Bunyi dijana kod (`src/bunyi.js`).
    - **Peringkat 2.7** (siap): 3 km, serangan jarak dekat dari lima arah, kejaran 400-600 m yang berakhir di sebelah penunggang, tanda debaran, bunyi kiri dan kanan, degupan jantung, lubang rawak tiga saiz.
    - **Peringkat 2.8** (siap): bahan PBR, kabus lampu enam lapisan, hujan renyai, serangga, percikan air, pokok dan semak tanpa kembar, bukit pudar ikut jarak, motion blur di tepi skrin atas 80 km/j. Cara main tidak berubah.
-   - **Peringkat 2.9** (siap, menunggu kelulusan): mini map GPS dan radio MP3 dengan gangguan isyarat.
+   - **Peringkat 2.9** (siap): mini map GPS dan radio MP3 dengan gangguan isyarat.
+   - **Peringkat 3.0** (siap, menunggu kelulusan): kemasan sebelum ujian pemain. Pagar pepejal, kotak perlanggaran ikut badan sebenar, balan-balan menoleh dan boleh dihalau dari sebelah, meter Ketakutan, kaunter FPS dalam tetapan, susun atur telefon.
 3. **5 km penuh**: kerosakan motor, trafik, hantu, cermin sisi, bunyi, radio MP3, gerai penamat.
 
 ## Jalan
@@ -32,6 +33,12 @@ Rawak setiap pusingan, diatur oleh `src/kejadian.js`.
 | Antara 1.5 dan 2.5 km | KEJAR 400-600 m |
 | 2.87 km ke hadapan | Tiada serangan baharu |
 | 3 km | Gerai Subuh, menang |
+
+## Perlanggaran dan ketakutan (Peringkat 3.0)
+
+- Pagar: jangkauan motor dikira daripada tayar, hendal dan ekzos ikut arah dan condong. Geser bila perlahan atau serong; jatuh atas 40 km/j bila hentaman ke sisi kuat.
+- Kenderaan: badan motor lawan kotak badan kereta atau lori dalam koordinat dunia, termasuk pusingan di selekoh. Cermin sisi tidak dikira.
+- Di sebelah: dia menoleh, diam kira-kira 1.2 s, kemudian mulut terkoyak. Meter penuh dalam 6-8 s. Lampu tinggi menghalaunya. Meter turun 1.5 mata sesaat bila selamat.
 
 ## Peta dan radio (Peringkat 2.9)
 

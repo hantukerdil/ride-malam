@@ -36,7 +36,9 @@ const PAGAR=[[84,150],[214,336],[412,598],[688,772],[826,984]];
 const pagarAuto=L=>{for(const c of selekoh(L))if(c.t<0&&c.a>1000){const a=c.a-24,b=Math.min(PANJANG-20,c.b+22),z=PAGAR[PAGAR.length-1];if(a<z[1]+12)z[1]=Math.max(z[1],b);else PAGAR.push([Math.round(a/2)*2,b])}};
 // jubin papan tanda: 0 kiri, 1 kanan, 2 Kundasang, 3 kurangkan laju, 4 chevron kiri, 5 chevron kanan, 6 kampung, 7 tutup
 const PAPAN=[[1096,-4.8,6,1.25],[1380,-4.9,2,1.5],[1880,-4.8,6,1.25],[2440,-4.9,2,1.5],[2660,-4.8,6,1.25],[30,-4.9,2,1.5],[44,-4.8,6,1.25],[340,-4.8,6,1.25],[690,-4.9,2,1.5]];
-export const adaPagar=s=>PAGAR.some(([a,b])=>s>a+3&&s<b-3);
+/** muka pagar kanan pada s: jarak dari garis tengah yang tidak boleh dilepasi. Melebar 6 m sebelum dan selepas pagar supaya motor ditolak masuk dengan lembut */
+export const MUKA=4.63;
+export function mukaPagar(s){let d=99;for(const[a,b]of PAGAR)d=Math.min(d,Math.max(a-s,s-b,0));return d>6?Infinity:MUKA+d/6*1.2}
 /** cari selekoh dari lengkung jalan. k<0 membelok ke kiri pemain, k>0 ke kanan. Papan dan chevron mengikut tanda ini. */
 export function selekoh(L){const o=[];let c=null;for(let s=2;s<PANJANG+12;s++){const k=L._(L.kl,s);if(Math.abs(k)>1/150){if(c&&Math.sign(k)===c.t){c.b=s;c.k=Math.max(c.k,Math.abs(k))}else{c={a:s,b:s,t:Math.sign(k),k:Math.abs(k)};o.push(c)}}else if(c&&s-c.b>10)c=null}return o.filter(c=>c.b-c.a>14)}
 function papanSelekoh(L){const o=[];for(const c of selekoh(L)){const a=c.a-42;if(a>8){o.push([a,-4.8,c.t<0?0:1,1.15]);if(c.k>1/85)o.push([a-15,-4.8,3,1.2])}const n=Math.min(6,Math.floor((c.b-c.a)/13)+1);for(let i=0;i<n;i++)o.push([c.a+6+i*13,c.t<0?5:-4.75,c.t<0?4:5,.95])}return o}

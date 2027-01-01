@@ -15,6 +15,6 @@ export class Cermin{
   const hh=Math.tan(C.fov*Math.PI/360),hw=hh*C.aspect,z=hh*.95*this.sk;this.besar.matrix.copy(C.matrixWorld);this.besar.matrixWorldNeedsUpdate=true;this.sisi.forEach((g,i)=>{const s=i?1:-1;g.scale.setScalar(z);g.position.set(s*(hw-.46*z+(1-kl)*z*1.25),hh*this.y0,-1)});
   const a=this.a??=new T.Vector3();L.titik(Math.max(L.min+6,m.s-.9),m.w,1.55,this.C.position);L.titik(Math.max(L.min+1,m.s-14),m.w*.75,1.75,a);this.C.lookAt(a);const f=24+10*Math.min(1,j/26);if(Math.abs(f-this.C.fov)>.05){this.C.fov=f;this.C.updateProjectionMatrix()}this.C.updateMatrixWorld()}
  /** letak cermin di bawah peta. bawah: tepi bawah peta (px), H: tinggi skrin (px) */
- susun(bawah,H){this.sk=H<340?.7:H<440?.85:1;this.y0=Math.min(.32,1-2*(bawah+6)/H-.202*this.sk)}
+ susun(bawah,H){this.sk=H<310?.62:H<340?.7:H<440?.85:1;this.y0=Math.min(.32,1-2*(bawah+6)/H-.202*this.sk)}
  /** separuh kadar frame sudah memadai */
  lukis(R,S,paksa){if(!paksa&&(!this.hidup||this.f++%2))return;const v=[this.besar.visible,...this.kecil.map(q=>q.visible)];this.besar.visible=false;this.kecil.forEach(q=>q.visible=false);R.setRenderTarget(this.rt);R.render(S,this.C);R.setRenderTarget(null);this.besar.visible=v[0];this.kecil.forEach((q,i)=>q.visible=v[i+1])}}

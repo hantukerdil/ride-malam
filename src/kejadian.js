@@ -31,8 +31,8 @@ export class Kejadian{
   this.dekat=this.awas?.12+.33*(1-klip(w/(this.wAwas||1),0,1)):Math.max(0,this.dekat-.12*dt);
   if(w<=0){this.awas=false;this.kelip=1;this.tKelip=0;if(!this.kejarSiap&&m.s>=this.kejarMula){this.mulaKejar(m);return}this.bil++;this.arahLalu=this.arahBaru;this.jenisLalu=this.jenis;this.rekod.push([Math.round(m.s),this.jenis,this.arahBaru]);this.jenis==='intai'?this.mulaIntai(m):this.mulaSerang(m)}}
  mulaIntai(m){this.mod='intai';this.t=0;this.s0=Math.min(this.L.max-8,m.s+this.antara(44,56));this.w0=this.k*this.antara(9.5,12.5);this.y0=Math.max(1.6,this.io.ht(this.s0,this.w0)+this.antara(2.4,3.6));this.lari=0;this.io.tawa(this.k*.9,1);this.io.takut(6)}
- mulaSerang(m,arah){if(arah){this.arahBaru=arah;this.k=arah==='kiri'?-1:arah==='kanan'?1:this.k||1}this.mod='serang';this.t=0;this.arah=this.arahBaru;this.Ta=this.antara(...({depan:[2.5,3.1],atas:[1.5,1.9],belakang:[2.3,2.8]}[this.arah]||[2,2.6]));this.Th=this.antara(1.15,1.6);this.kena=0;this.sudah=false;[this.A,this.B]=LALUAN[this.arah](this.k);this.jerit=false;this.io.petua('Lampu tinggi untuk halau dia!',this.Ta+this.Th)}
- mulaKejar(m){this.mod='kejar';this.t=-.01;this.kejarSiap=true;this.s1=m.s;this.sampai=Math.min(m.s+this.kejarPanjang,PANJANG-60);this.lebih=3;this.jarak=34;this.tepi=0;this.toleh=false;this.tw=this.antara(2,4);this.rekod.push([Math.round(m.s),'kejar',Math.round(this.sampai-m.s)])}
+ mulaSerang(m,arah){this.beku=0;if(arah){this.arahBaru=arah;this.k=arah==='kiri'?-1:arah==='kanan'?1:this.k||1}this.mod='serang';this.t=0;this.arah=this.arahBaru;this.Ta=this.antara(...({depan:[2.5,3.1],atas:[1.5,1.9],belakang:[2.3,2.8]}[this.arah]||[2,2.6]));this.Th=this.antara(1.15,1.6);this.kena=0;this.undur=false;this.sudah=false;[this.A,this.B]=LALUAN[this.arah](this.k);this.jerit=false;this.io.petua('Lampu tinggi untuk halau dia!',this.Ta+this.Th)}
+ mulaKejar(m){this.mod='kejar';this.t=-.01;this.kejarSiap=true;this.s1=m.s;this.sampai=Math.min(m.s+this.kejarPanjang,PANJANG-60);this.lebih=3;this.jarak=34;this.tepi=0;this.toleh=false;this.beku=0;this.desak=0;this.kena=0;this.undur=false;this.tw=this.antara(2,4);this.rekod.push([Math.round(m.s),'kejar',Math.round(this.sampai-m.s)])}
  mulaTangkap(){this.mod='tangkap';this.t=0;this.io.jerit(1);this.io.tangkap()}
  /** letak di (s+d, w+x, y). pandang 0: ikut arah jalan, 1: tepat ke kamera */
  letak(s,w,y,z,sasar,pandang,roll=0,pitch=0){const g=this.h.group,a=this.L.arah(s);this.L.titik(s,w,y,g.position);this.M.lookAt(sasar,g.position,ATAS);this.q1.setFromRotationMatrix(this.M);if(pandang<1){this.q2.setFromEuler(this.e.set(0,Math.atan2(Math.cos(a),Math.sin(a)),0));this.q2.slerp(this.q1,pandang);this.q1.copy(this.q2)}g.quaternion.copy(this.q1).multiply(this.q2.setFromEuler(this.e.set(pitch,0,roll)));g.scale.setScalar(z);g.visible=true;return a}
@@ -50,7 +50,11 @@ export class Kejadian{
    if(!this.jerit&&t>Ta-.15){this.jerit=true;io.jerit(.6,k*.6)}
    const muka=1-ss(5,17,Math.abs(d)),a=this.letak(Math.min(L.max-2,Math.max(L.min+2,m.s+d)),m.w+x,y,2.35,mata,pd,.16*Math.sin(t*2.3)*(1-.5*muka),-.06),b=h.kemas(masa,buka);this.px=x;this.py=y;this.pd=d;this.cerah(camp(.16,.62,muka),d>.7?camp(.16,.035,muka):camp(.3,.035,ss(-1,.7,d)));this.ayun(-50*Math.cos(t*2.1),50,-130);this.cahaya(lampu,mata,b,muka);this.dekat=1-.75*klip((Math.abs(d)-2)/40,0,1);
    const dalam=t>Ta-.22&&t<Ta+Th;io.amaran(dalam);if(dalam&&terang){this.kena+=dt;if(this.kena>.2){this.mod='halau';this.t=0;io.amaran(false);io.jerit(.8,k*.7);io.takut(-10)}}}
-  else if(this.mod==='halau'){const u=t/1.15,k=this.k;this.letak(Math.min(L.max-2,m.s+this.pd+u*9+u*u*12),m.w+this.px+k*u*u*15,this.py+u*u*9,2.35,mata,1,-k*1.5*u,.6*u);const b=h.kemas(masa,1-.5*u);this.cerah(camp(.6,.2,u),.04);this.ayun(-190*k,-120,90);this.cahaya(lampu,mata,b,1-u,1+1.2*(1-u));this.dekat=.8*(1-u);if(u>=1)this.rehat()}
+  else if(this.mod==='halau'){const tp=this.undur,u=t/(tp?1.5:1.15),k=this.k,sentak=tp?Math.min(1,t/.16):0;
+   // dari sebelah: tersentak, menutup jarak ke tepi jalan, kemudian undur ke dalam gelap sambil menjerit
+   if(tp)this.letak(Math.min(L.max-2,m.s+this.pd+.5*sentak+u*2.5-u*u*2),m.w+this.px+k*(.45*sentak+u*u*13),this.py+.15*sentak+u*u*6,1.95,mata,1,-k*(.35*sentak+1.1*u*u)+.06*Math.sin(t*60)*(1-u),.35*sentak+.3*u);
+   else this.letak(Math.min(L.max-2,m.s+this.pd+u*9+u*u*12),m.w+this.px+k*u*u*15,this.py+u*u*9,2.35,mata,1,-k*1.5*u,.6*u);
+   const b=h.kemas(masa-(this.beku||0),1-.5*u);this.cerah(camp(tp?1.1:.6,.2,u),.04);this.ayun(-190*k,-120,90);this.cahaya(lampu,mata,b,1-u,1+(tp?2:1.2)*(1-u));this.dekat=.8*(1-u);if(u>=1)this.rehat()}
   else if(this.mod==='kejar'){const p=klip((m.s-this.s1)/(this.sampai-this.s1),0,1);
    // pemain yang leka (bawah kira-kira 48 km/j) hilang jarak; yang laju mendapatnya semula
    if(!this.tepi){if(t>3.5)this.lebih=klip(this.lebih+(m.v-13.4)*(m.v<13.4?.8:.35)*dt,-60,5);const asas=camp(34,4.6,ss(0,.8,p));this.jarak=Math.max(.9,asas+Math.min(0,this.lebih)+.25*Math.max(0,this.lebih));
@@ -58,10 +62,13 @@ export class Kejadian{
     if(t>this.tw){this.tw=t+this.antara(4.5,7.5);io.tawa((this.r()<.5?-1:1)*.8,klip((j-5)/24,0,1))}
     if(j<=1.1){this.mulaTangkap();return}
     if(p>=.84&&j<7.5){this.tepi=t;this.k=m.w<-2.5?1:io.trafikDekat()?-1:this.r()<.5?-1:1;io.tawa(this.k,0)}else if(p>=1)this.rehat()}
-   else{// di sebelah penunggang: terbang seiring, menoleh pandang kamera, kemudian pergi
-    const v=t-this.tepi,k=this.k,masuk=ss(0,1.5,v),pergi=ss(3.9,5.1,v),d=camp(-this.jarak-.9,.55,masuk)+pergi*26,x=camp(.3*k,1.28*k,ss(0,.8,v))+k*pergi*pergi*13,y=1.72+.07*Math.sin(t*2.6)+pergi*pergi*9,tl=ss(1.9,2.9,v);
-    this.letak(Math.min(L.max-2,m.s+d),m.w+x,y,1.9,mata,tl*.97,.1*Math.sin(t*1.9)+k*.12*tl,-.04);const b=h.kemas(masa,.06+.6*ss(3.1,3.5,v)*(1-pergi));this.cerah(camp(.62,.3,pergi));this.ayun(-30*Math.cos(t*1.7),30,-120);this.cahaya(lampu,mata,b,.35+.65*tl*(1-pergi));this.dekat=1-.7*pergi;
-    if(!this.toleh&&v>3){this.toleh=true;io.jerit(.45,k*.8);io.takut(12)}if(v>1.2&&v<3.9&&m.v<6){this.toleh=false;this.mulaTangkap();return}if(pergi>=1){this.toleh=false;this.rehat()}}}}
+   else{// di sebelah penunggang: terbang seiring, menoleh, diam memandang kamera, kemudian mulut koyak. Dia tidak pergi sendiri: lampu tinggi menghalau, kalau tidak meter penuh dalam 6-8 saat
+    const v=t-this.tepi,k=this.k,pandang=v>2.2&&v<3.45;if(pandang)this.beku+=dt*.93;const u=t-this.beku,masuk=ss(0,1.5,v),tl=ss(1.45,2.2,v),koyak=ss(3.45,3.62,v),d=camp(-this.jarak-.9,.55,masuk)-.55*koyak,x=camp(.3*k,1.28*k,ss(0,.8,v))-.10*k*koyak,y=1.72+.07*Math.sin(u*2.6)+.10*koyak,gegar=koyak*(1-.6*ss(3.6,4.6,v));
+    this.letak(Math.min(L.max-2,m.s+d),m.w+x+.02*gegar*Math.sin(masa*71),y+.02*gegar*Math.sin(masa*83),1.9+.25*koyak,mata,tl*.985,.1*Math.sin(u*1.9)*(1-tl)+k*(.20*tl-.12*koyak)+.05*gegar*Math.sin(masa*64),-.04-.10*koyak);const b=h.kemas(masa-this.beku,.03+1.17*koyak+.05*koyak*Math.sin(masa*9));this.cerah(camp(.62,.8,koyak));this.ayun(-30*Math.cos(u*1.7),30+60*koyak,-120-60*gegar);this.cahaya(lampu,mata,b,.35+.65*tl);this.px=x;this.py=y;this.pd=d;this.dekat=1;
+    if(!this.toleh&&koyak>0){this.toleh=true;io.jerit(.9,k*.8)}
+    if(v>1){if(!this.desak){this.desak=100/(8-2*io.meter()/100)*(1-io.meter()/100);io.petua('Lampu tinggi untuk halau dia!',6);io.amaran(true)}
+     if(terang)this.kena+=dt;if(this.kena>.2){this.mod='halau';this.t=0;this.undur=true;io.amaran(false);io.jerit(1,k*.8);io.takut(-10);return}
+     io.takut(this.desak*dt);if(this.mod!=='kejar')return;if(v>1.2&&m.v<6)this.mulaTangkap()}}}}
  /** mulut ternganga menutup skrin. Dipanggil selepas kamera diletak. pulang true bila selesai */
  tangkap(dt,C,masa,lampu){const h=this.h,g=h.group;this.t+=dt;this.dekat=1;const t=this.t,d=.33+2.07*(1-ss(0,.5,t))-.05*ss(.6,1.6,t);this.cerah(.55);this.v??=new T.Vector3();this.v.set(.02*Math.sin(masa*47)*ss(.3,.6,t),.118*ss(.1,.5,t)+.012*Math.sin(masa*61),-d).applyQuaternion(C.quaternion);g.position.copy(C.position).add(this.v);g.quaternion.copy(C.quaternion);g.scale.setScalar(1);g.visible=true;const b=h.kemas(masa,ss(.05,.5,t));this.ayun(0,60,-120);lampu.color.setHex(0xff6a50);lampu.distance=6;lampu.intensity=.5+.35*b;lampu.position.copy(C.position);this.aura.visible=false;return t>1.7}
  get sibuk(){return this.mod!==null}
