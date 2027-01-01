@@ -11,9 +11,11 @@ export class Laluan{
   this.h=this.p.map((v,i)=>{const a=this.p[Math.max(0,i-1)],b=this.p[Math.min(this.n-1,i+1)];return Math.atan2(b.z-a.z,b.x-a.x)});for(let i=1;i<this.n;i++)while(Math.abs(this.h[i]-this.h[i-1])>Math.PI)this.h[i]+=Math.sign(this.h[i-1]-this.h[i])*Math.PI*2;
   this.g=this.p.map((v,i)=>{const a=this.p[Math.max(0,i-2)],b=this.p[Math.min(this.n-1,i+2)];return(b.y-a.y)/Math.max(.1,Math.hypot(b.x-a.x,b.z-a.z))});
   this.k=this.h.map((v,i)=>{const a=Math.max(0,i-4),b=Math.min(this.n-1,i+4);return(this.h[b]-this.h[a])/(b-a)})}
- _(arr,s){const x=Math.min(this.n-1.001,Math.max(0,s+EKOR)),i=Math.floor(x),f=x-i;return arr[i]*(1-f)+arr[i+1]*f}
+ // Catmull-Rom: halaju dan arah bersambung, tiada sentakan di setiap titik 1 m
+ _b(s){const x=Math.min(this.n-2.001,Math.max(1,s+EKOR)),i=Math.floor(x),f=x-i,f2=f*f,f3=f2*f,b=this.B??=[0,0,0,0];b[0]=-.5*f3+f2-.5*f;b[1]=1.5*f3-2.5*f2+1;b[2]=-1.5*f3+2*f2+.5*f;b[3]=.5*f3-.5*f2;return i}
+ _(arr,s){const i=this._b(s),b=this.B;return arr[i-1]*b[0]+arr[i]*b[1]+arr[i+1]*b[2]+arr[i+2]*b[3]}
  arah(s){return this._(this.h,s)}cerun(s){return this._(this.g,s)}lengkung(s){return this._(this.k,s)}
- titik(s,w,y=0,o=new T.Vector3()){const x=Math.min(this.n-1.001,Math.max(0,s+EKOR)),i=Math.floor(x),h=this.arah(s);o.lerpVectors(this.p[i],this.p[i+1],x-i);o.x-=Math.sin(h)*w;o.z+=Math.cos(h)*w;o.y+=y;return o}}
+ titik(s,w,y=0,o=new T.Vector3()){const h=this.arah(s),i=this._b(s),b=this.B,p=this.p,A=p[i-1],E=p[i],F=p[i+1],G=p[i+2];o.set(A.x*b[0]+E.x*b[1]+F.x*b[2]+G.x*b[3],A.y*b[0]+E.y*b[1]+F.y*b[2]+G.y*b[3],A.z*b[0]+E.z*b[1]+F.z*b[2]+G.z*b[3]);o.x-=Math.sin(h)*w;o.z+=Math.cos(h)*w;o.y+=y;return o}}
 function hingar(n=256){const d=new Uint8Array(n*n*4),r=rng(9),g=Array.from({length:4096},r),h=(i,j,f)=>g[(((i%f+f)%f)*61+((j%f+f)%f)*179)&4095],v=(x,y,f)=>{x*=f;y*=f;const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,s=t=>t*t*(3-2*t);return(h(i,j,f)*(1-s(a))+h(i+1,j,f)*s(a))*(1-s(b))+(h(i,j+1,f)*(1-s(a))+h(i+1,j+1,f)*s(a))*s(b)};
  for(let i=0;i<n*n;i++){const x=i%n/n,y=(i/n|0)/n;d.set([255*(v(x,y,4)*.6+v(x,y,9)*.4),255*(v(x,y,16)*.55+v(x,y,37)*.45),255*(v(x,y,64)*.5+r()*.5),255],i*4)}
  const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}

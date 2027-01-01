@@ -1,9 +1,10 @@
 // Ride Malam, Peringkat 2: 300 m. Fizik, kamera, lampu, kawalan, paparan.
 import * as T from 'three';
 import{EffectComposer}from'three/addons/postprocessing/EffectComposer.js';import{RenderPass}from'three/addons/postprocessing/RenderPass.js';import{UnrealBloomPass}from'three/addons/postprocessing/UnrealBloomPass.js';import{OutputPass}from'three/addons/postprocessing/OutputPass.js';
-import{Laluan,binaDunia,PANJANG,LUBANG,cahayaSprite,rng}from'./dunia.js';import{skuter,penunggang}from'./skuter.js';
+import{Laluan,binaDunia,PANJANG,LUBANG,cahayaSprite,rng}from'./dunia.js';import{skuter,penunggang}from'./skuter.js';import{Rentak}from'./rentak.js';
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),UJI=q.has('uji'),klip=(x,a,b)=>Math.min(b,Math.max(a,x)),hal=(r,dt)=>1-Math.exp(-r*dt);
-let tahap=q.get('grafik')||(()=>{try{return localStorage.getItem('grafik')}catch{return null}})()||'tinggi',mod='menu',skala=1;
+const simpan=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},baca=k=>{try{return localStorage.getItem(k)}catch{return null}};
+let tahap=q.get('grafik')||baca('grafik')||'tinggi',mod='menu',skala=1;
 const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:UJI});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.35;R.info.autoReset=false;$('kanvas').append(R.domElement);
 const fc=0x080d15,S=new T.Scene();S.fog=new T.FogExp2(fc,.0185);const C=new T.PerspectiveCamera(56,2,.08,3000);
 const U={uT:{value:0},uTinggi:{value:0},uMot:{value:new T.Vector2()},uLampu:{value:new T.Vector3()},uArah:{value:new T.Vector3(1,0,0)}};
@@ -35,7 +36,7 @@ function semprot(n,v){const c=L.titik(m.s+.7,m.w,.05),h=L.arah(m.s);for(let i=0;
 // ---------- keadaan motor ----------
 const m={},inp={kiri:0,kanan:0,minyak:0,brek:0},V3=()=>new T.Vector3();let masa=0,lampuTinggi=false,hantu=null,tamat=false;
 function mula(){Object.assign(m,{s:0,w:-1.65,psi:0,v:0,st:0,cd:0,vcd:0,sy:0,vy:0,pt:0,vp:0,gb:0,goc:0,fasa:0,kena:{},put:0,a:0,kr:0});tamat=false;cam.siap=false;$('tamat').hidden=true}
-const cam={p:V3(),t:V3(),siap:false,r:0};
+const cam={w:0,j:4,tw:0,psi:0,lj:0,siap:false,r:0};
 function langkah(dt){const jl=mod==='main',v0=m.v;let gas=jl&&!tamat?inp.minyak:0,brk=jl&&!tamat?inp.brek:tamat?.7:0;
  const arah=jl&&!tamat?inp.kanan-inp.kiri:0;m.st+=(arah-m.st)*hal(arah?7.5:10,dt);
  const g=L.cerun(m.s),k=L.lengkung(m.s);let a=gas*4.6*(1-m.v/25.5)-9.81*Math.sin(Math.atan(g))*(m.v>.3||gas?1:0)-.0011*m.v*m.v-(m.v>.1?.16:0)-brk*7.8*(m.v>.02?1:0)-(gas?0:m.v>.5?.75:0);
@@ -62,8 +63,10 @@ function letak(dt){const h=L.arah(m.s),g=Math.atan(L.cerun(m.s)),gy=m.goc*Math.s
  const lp=badan.localToWorld(t1.set(.66,.80,0));U.uLampu.value.copy(lp);spot.position.copy(lp);const jh=lampuTinggi?34:19;L.titik(m.s+jh,m.w+m.psi*jh*.85+m.st*.6,lampuTinggi?1.5:.25,t2);t2.y+=m.pt*16+m.sy*3;spot.target.position.copy(t2);spot.target.updateMatrixWorld();U.uArah.value.copy(t2).sub(lp).normalize();
  U.uTinggi.value+=((lampuTinggi?1:0)-U.uTinggi.value)*hal(14,dt);spot.intensity=T.MathUtils.lerp(820,2100,U.uTinggi.value);spot.angle=T.MathUtils.lerp(.43,.47,U.uTinggi.value);U.uMot.value.set(m.w,m.s);
  // kamera: ketinggalan lembut, pandang ke dalam selekoh
- const lj=klip(m.v/22,0,1);L.titik(m.s-3.65-.55*lj,m.w*.9+m.st*-.22,1.90+.08*lj,t1);L.titik(m.s+10+5*lj,m.w*.72+m.psi*5,1.02+.55*lj,t2);
- if(!cam.siap){cam.p.copy(t1);cam.t.copy(t2);cam.siap=true}else{const f=L.titik(m.s,0,0,t3);cam.p.lerp(t1,hal(11,dt));cam.t.lerp(t2,hal(8,dt));const x=cam.p.distanceTo(motor.position);if(x>5.8||x<3.1)cam.p.copy(t1)}
+ // Jarak ke motor ditetapkan dalam ruang jalan (s), jadi ia tidak berubah dengan masa frame.
+ if(!cam.siap){Object.assign(cam,{w:m.w*.9,tw:m.w*.72,lj:klip(m.v/22,0,1),tarik:0,siap:true})}
+ cam.lj+=(klip(m.v/22,0,1)-cam.lj)*hal(3,dt);cam.tarik+=(klip(m.a*.045,-.28,.22)-cam.tarik)*hal(4,dt);cam.w+=(m.w*.9-m.st*.22-cam.w)*hal(7,dt);cam.tw+=(m.w*.72+m.psi*5-cam.tw)*hal(6,dt);
+ const lj=cam.lj;L.titik(m.s-3.65-.55*lj-cam.tarik,cam.w,1.90+.08*lj,cam.p??=V3());L.titik(m.s+10+5*lj,cam.tw,1.02+.55*lj,cam.t??=V3());
  cam.r+=(m.cd*.24-cam.r)*hal(5,dt);C.position.copy(cam.p);const n=m.gb*.11;if(n>.001){C.position.y+=n*Math.sin(masa*61)*.9;C.position.x+=n*Math.sin(masa*47+1)*.5;C.position.z+=n*Math.sin(masa*53+2)*.5}
  C.up.set(0,1,0);C.lookAt(cam.t);C.rotateZ(-cam.r+m.gb*.02*Math.sin(masa*57));C.fov=klip(54+9*lj,40,70);C.updateProjectionMatrix();C.updateMatrixWorld();
  isi.position.copy(C.position).lerp(motor.position,.25);isi.position.y+=.7;W.langit.position.copy(C.position);
@@ -74,6 +77,7 @@ function saiz(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||
  if(komp){komp.renderTarget1.dispose();komp.renderTarget2.dispose();bloom.dispose();komp=null}
  if(tahap==='tinggi'){const rt=new T.WebGLRenderTarget(w*dpr,h*dpr,{type:T.HalfFloatType,samples:4});komp=new EffectComposer(R,rt);komp.setPixelRatio(1);komp.setSize(w*dpr,h*dpr);komp.rp=new RenderPass(adegan,kamera);komp.addPass(komp.rp);bloom=new UnrealBloomPass(new T.Vector2(w*dpr/2,h*dpr/2),.30,.55,.8);const asal=bloom.setSize.bind(bloom);bloom.setSize=(a,b)=>asal(a/2,b/2);bloom.setSize(w*dpr,h*dpr);komp.addPass(bloom);komp.addPass(new OutputPass())}
  R.getDrawingBufferSize(tampal.material.uniforms.r.value);kabus.forEach((k,i)=>{k.parent||S.add(k);if(tahap!=='tinggi'&&i%2)S.remove(k)});W.langit.parent||S.add(W.langit)}
+function ubahSkala(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,tahap==='tinggi'?1.5:1)*skala;R.setPixelRatio(dpr);R.setSize(w,h);C.aspect=w/h;if(komp)komp.setSize(w*dpr,h*dpr);R.getDrawingBufferSize(tampal.material.uniforms.r.value)}
 function lukis(){R.info.reset();if(adegan===S){UB.iv.value.copy(C.projectionMatrix).multiply(C.matrixWorldInverse.copy(C.matrixWorld).invert()).invert();UB.cam.value.copy(C.position);up.set(0,1,0).applyQuaternion(t3.q??=new T.Quaternion());up.set(-Math.sin(Math.atan(L.cerun(m.s)))*Math.cos(L.arah(m.s)),Math.cos(Math.atan(L.cerun(m.s))),-Math.sin(Math.atan(L.cerun(m.s)))*Math.sin(L.arah(m.s)));UB.tanah.value.set(up.x,up.y,up.z,-up.dot(motor.position)-.02);
   const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;R.setRenderTarget(rtB);R.render(Sb,Cb);R.setRenderTarget(null);R.toneMapping=tm;tampal.position.copy(U.uLampu.value);tampal.quaternion.copy(C.quaternion)}
  if(komp){komp.rp.scene=adegan;komp.rp.camera=kamera;komp.render()}else R.render(adegan,kamera)}
@@ -87,30 +91,33 @@ function kemasHantu(dt){const h=hantu;pusing.sb+=(pusing.buka-pusing.sb)*hal(pus
  const kp=pusing.x-yLama;yLama=pusing.x;kadar.x+=(klip(-kp/Math.max(dt,.001)*40,-120,120)-kadar.x)*hal(4,dt);kadar.z+=(-l*150*(1-.3*Math.sin(masa*5))-kadar.z)*hal(5,dt);kadar.y=l*130;h.U.uSway.value.copy(kadar);h.U.uWind.value=1+1.1*l;
  P2.g.material.opacity=.08+.13*b;const c=P2.c;c.aspect=innerWidth/innerHeight;const dekat=pusing.z;c.position.set(0,T.MathUtils.lerp(-.55,.02,dekat),T.MathUtils.lerp(4,1.55,dekat)+l*.75);c.lookAt(0,T.MathUtils.lerp(-.55,-.02,dekat),0);c.updateProjectionMatrix()}
 // ---------- gelung ----------
-let lama=performance.now(),bil=0,tF=lama,fps=0,lambat=0,laju=0,bawa=0;
-function bingkai(now){requestAnimationFrame(bingkai);const dt=Math.min(.05,(now-lama)/1000);lama=now;if(document.hidden)return;jalan(dt);
- bil++;if(now-tF>=500){fps=bil*1000/(now-tF);bil=0;tF=now;$('fps').textContent=Math.round(fps)+' FPS';
-  // resolusi suai: turun bila tidak sampai sasaran
-  if(mod==='main'){if(fps<52){laju=0;if(++lambat>=3&&skala>.6){skala=Math.max(.6,skala-.12);lambat=0;saiz()}}else{lambat=0}}}}
+const rentak=new Rentak(+(q.get('had')||baca('had')||60));let lambat=0,sejuk=3;
+function bingkai(now){requestAnimationFrame(bingkai);if(document.hidden)return;const dt=rentak.tik(now);if(!dt)return;jalan(dt);
+ const r=rentak.kira(now);if(r){$('fps').textContent=Math.round(r.fps)+' FPS, paling lambat '+Math.round(r.lambat)+' ms';nota();
+  // resolusi suai: hanya bila sasaran gagal berterusan
+  if(mod==='main'&&--sejuk<0){const sasar=Math.min(rentak.had,rentak.hz);if(r.fps<sasar*.88){if(++lambat>=3&&skala>.6){skala=Math.max(.6,skala-.13);lambat=0;sejuk=3;ubahSkala()}}else lambat=0}}}
+function nota(){$('nHz').textContent=rentak.pasti?'Skrin '+Math.round(rentak.hz)+' Hz.'+(rentak.selari?'':' Had '+rentak.had+' tidak membahagi tepat; '+(rentak.hz>=119?60:90)+' FPS lebih sekata di skrin ini.'):''}
+function tukarHad(){rentak.had=rentak.had===60?90:60;rentak.semula();rentak.akhir=null;simpan('had',rentak.had);nota();papar()}
+let hudT=0,hudL=-1,hudJ=-1;
 function jalan(dt){masa+=dt;U.uT.value=masa;if(mod==='hantu'){kemasHantu(dt);lukis();return}
- if(mod!=='jeda'){bawa+=dt;const h=1/120;let n=0;while(bawa>=h&&n++<7){langkah(h);bawa-=h}letak(dt)}lukis();$('laju').textContent=Math.round(m.v*3.6);$('jarak').textContent=Math.min(PANJANG,Math.max(0,Math.floor(m.s)))+' / '+PANJANG+' m';$('bar').style.transform=`scaleX(${klip(m.s/PANJANG,0,1)})`}
-function papar(){document.body.dataset.mod=mod;$('mGrafik').textContent=$('jGrafik').textContent='Grafik: '+(tahap==='tinggi'?'Tinggi':'Rendah')}
-function tukarGrafik(){tahap=tahap==='tinggi'?'rendah':'tinggi';skala=1;try{localStorage.setItem('grafik',tahap)}catch{}saiz();papar()}
+ if(mod!=='jeda'){const n=Math.max(1,Math.ceil(dt*120-.01)),h=dt/n;for(let i=0;i<n;i++)langkah(h);letak(dt)}lukis();hudT-=dt;if(hudT<=0){hudT=.1;const l=Math.round(m.v*3.6),j=Math.min(PANJANG,Math.max(0,Math.floor(m.s)));if(l!==hudL)$('laju').textContent=hudL=l;if(j!==hudJ){hudJ=j;$('jarak').textContent=j+' / '+PANJANG+' m';$('bar').style.transform=`scaleX(${j/PANJANG})`}}}
+function papar(){document.body.dataset.mod=mod;$('mGrafik').textContent=$('jGrafik').textContent='Grafik: '+(tahap==='tinggi'?'Tinggi':'Rendah');$('mHad').textContent=$('jHad').textContent='Had '+rentak.had+' FPS'}
+function tukarGrafik(){tahap=tahap==='tinggi'?'rendah':'tinggi';skala=1;simpan('grafik',tahap);saiz();papar()}
 function lepas(){for(const k in inp)inp[k]=0;document.querySelectorAll('.b').forEach(e=>e.classList.remove('on'))}
 async function mainkan(){mula();lepas();mod='main';adegan=S;kamera=C;papar();if(!UJI)try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}
 const menu=()=>{lepas();mula();mod='menu';adegan=S;kamera=C;pusing.buka=0;papar()};
 // sentuhan: jari boleh digelongsor antara butang kiri dan kanan
 const jari=new Map(),kiraJari=()=>{for(const k in inp)inp[k]=0;for(const k of jari.values())if(k)inp[k]=1;document.querySelectorAll('.b[data-k]').forEach(e=>e.classList.toggle('on',!!inp[e.dataset.k]))};
-const cari=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.b[data-k]')?.dataset.k;
-$('kawal').addEventListener('pointerdown',e=>{const k=cari(e);if(!k)return;e.preventDefault();jari.set(e.pointerId,k);kiraJari()});addEventListener('pointermove',e=>{if(jari.has(e.pointerId)){const k=cari(e);if(k&&k!==jari.get(e.pointerId)){jari.set(e.pointerId,k);kiraJari()}}});for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(jari.delete(e.pointerId))kiraJari()});
+let kotak=[];const ukur=()=>{kotak=[...document.querySelectorAll('.b[data-k]')].map(e=>[e.dataset.k,e.getBoundingClientRect()])},cari=e=>kotak.find(([,r])=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)?.[0];
+$('kawal').addEventListener('pointerdown',e=>{ukur();const k=cari(e);if(!k)return;e.preventDefault();jari.set(e.pointerId,k);kiraJari()});addEventListener('pointermove',e=>{if(jari.has(e.pointerId)){const k=cari(e);if(k&&k!==jari.get(e.pointerId)){jari.set(e.pointerId,k);kiraJari()}}});for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(jari.delete(e.pointerId))kiraJari()});
 addEventListener('contextmenu',e=>e.preventDefault());
 const tukarLampu=()=>{lampuTinggi=!lampuTinggi;$('lampu').classList.toggle('on',lampuTinggi);$('lampu').setAttribute('aria-pressed',lampuTinggi)};$('lampu').addEventListener('pointerdown',e=>{e.preventDefault();tukarLampu()});
 const kk={ArrowLeft:'kiri',a:'kiri',ArrowRight:'kanan',d:'kanan',ArrowUp:'minyak',w:'minyak',ArrowDown:'brek',s:'brek',' ':'brek'};addEventListener('keydown',e=>{const k=kk[e.key];if(k&&mod==='main'){inp[k]=1;e.preventDefault()}if(e.key==='l'&&!e.repeat)tukarLampu()});addEventListener('keyup',e=>{const k=kk[e.key];if(k)inp[k]=0});
-$('mMula').onclick=$('tUlang').onclick=mainkan;$('mHantu').onclick=()=>bukaHantu().catch(e=>{$('muat').textContent='Gagal memuat model: '+e.message});$('mGrafik').onclick=$('jGrafik').onclick=tukarGrafik;$('tMenu').onclick=$('jMenu').onclick=$('hKeluar').onclick=menu;
+$('mMula').onclick=$('tUlang').onclick=mainkan;$('mHantu').onclick=()=>bukaHantu().catch(e=>{$('muat').textContent='Gagal memuat model: '+e.message});$('mGrafik').onclick=$('jGrafik').onclick=tukarGrafik;$('mHad').onclick=$('jHad').onclick=tukarHad;$('tMenu').onclick=$('jMenu').onclick=$('hKeluar').onclick=menu;
 $('jeda').onclick=()=>{lepas();mod='jeda';papar()};$('jSambung').onclick=()=>{mod='main';papar()};$('jUlang').onclick=mainkan;
 $('hSerang').onclick=()=>{pusing.buka=pusing.buka?0:1;$('hSerang').textContent=pusing.buka?'Tutup mulut':'Serang'};$('hZum').onclick=()=>{pusing.z=pusing.z?0:1;$('hZum').textContent=pusing.z?'Seluruh badan':'Dekat muka'};
 R.domElement.addEventListener('pointerdown',e=>{pusing.seret=e.clientX});addEventListener('pointermove',e=>{if(pusing.seret!=null&&mod==='hantu'){pusing.x+=(e.clientX-pusing.seret)*.008;pusing.seret=e.clientX}});addEventListener('pointerup',()=>pusing.seret=null);
-addEventListener('resize',saiz);document.addEventListener('visibilitychange',()=>{if(document.hidden){jari.clear();lepas();if(mod==='main'){mod='jeda';papar()}}});
+addEventListener('resize',ubahSkala);document.addEventListener('visibilitychange',()=>{if(document.hidden){jari.clear();lepas();if(mod==='main'){mod='jeda';papar()}}});
 mula();saiz();papar();R.compile(S,C);jalan(.016);$('muat').hidden=true;
 if(UJI)window.RM={m,C,motorPos:()=>motor.position,inp,langkah,letak,jalan,lukis,mainkan,bukaHantu,pusing,info:R.info,L,setLampu:v=>{if(lampuTinggi!==v)tukarLampu()},tutupTamat:()=>{$('tamat').hidden=true}};else requestAnimationFrame(bingkai);
 document.documentElement.dataset.sedia='1';
