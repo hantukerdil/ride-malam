@@ -8,7 +8,7 @@ export class Cermin{
   // pada motor: kecil, di hadapan kaca cermin sedia ada
   this.kecil=[-1,1].map(s=>{const q=new T.Mesh(bentuk(.96,s),m);q.rotation.y=-Math.PI/2;q.position.set(.205-.5,1.315-.8,s*.455);q.visible=false;stereng.add(q);return q});
   // besar di skrin, supaya jelas pada tablet
-  const mb=new T.MeshBasicMaterial({map:this.rt.texture,fog:false,side:T.DoubleSide,transparent:true,depthTest:false,depthWrite:false}),bg=new T.MeshBasicMaterial({color:0x020304,fog:false,side:T.DoubleSide,transparent:true,depthTest:false,depthWrite:false});mb.color.setScalar(1.5);
+  const mb=new T.MeshBasicMaterial({map:this.rt.texture,fog:false,side:T.DoubleSide,transparent:true,depthTest:false,depthWrite:false}),bg=new T.MeshBasicMaterial({color:0x020304,fog:false,side:T.DoubleSide,transparent:true,depthTest:false,depthWrite:false});mb.color.setScalar(1.5);mb.blending=T.NoBlending;
   this.besar=new T.Group();this.besar.matrixAutoUpdate=false;this.sisi=[-1,1].map(s=>{const g=new T.Group(),a=new T.Mesh(bentuk(4.25,s),bg),b=new T.Mesh(bentuk(3.9,s),mb);a.renderOrder=30;b.renderOrder=31;a.frustumCulled=b.frustumCulled=false;g.add(a,b);this.besar.add(g);return g});this.besar.visible=false;S.add(this.besar)}
  /** j: jarak balan-balan. Cermin meluncur masuk perlahan, tanpa amaran */
  letak(dt,hidup,L,m,C,j=30){this.hidup=hidup||this.k>.01;this.k=Math.min(1,Math.max(0,this.k+(hidup?dt/3.2:-dt/.8)));const on=this.k>.01,kl=this.k*this.k*(3-2*this.k);this.besar.visible=on;this.kecil.forEach(q=>q.visible=on);if(!on)return;

@@ -5,7 +5,8 @@
 2. **300 m jalan**: boleh ditunggang, butang sentuh, lampu, kabus, jalan basah, 3 lubang berair, grafik Rendah/Tinggi: siap, menunggu kelulusan.
    - **Peringkat 2.5** (diluluskan): 1 km, rentak frame sekata dengan had 60/90 FPS, trafik depan, rumah, gerai, papan tanda, pagar, balan-balan pada 400 m dan 800 m, angin.
    - **Peringkat 2.6** (diluluskan): stereng sendiri dengan Bantuan selekoh, had laju ikut cerun, jatuh dan 3 nyawa, meter Ketakutan, KACAU/SERANG/KEJAR, bateri lampu tinggi, cermin sisi, gerai tamat. Bunyi dijana kod (`src/bunyi.js`).
-   - **Peringkat 2.7** (siap, menunggu kelulusan): 3 km, serangan jarak dekat dari lima arah, kejaran 400-600 m yang berakhir di sebelah penunggang, tanda debaran, bunyi kiri dan kanan, degupan jantung, lubang rawak tiga saiz.
+   - **Peringkat 2.7** (siap): 3 km, serangan jarak dekat dari lima arah, kejaran 400-600 m yang berakhir di sebelah penunggang, tanda debaran, bunyi kiri dan kanan, degupan jantung, lubang rawak tiga saiz.
+   - **Peringkat 2.8** (siap, menunggu kelulusan): bahan PBR, kabus lampu enam lapisan, hujan renyai, serangga, percikan air, pokok dan semak tanpa kembar, bukit pudar ikut jarak, motion blur di tepi skrin atas 80 km/j. Cara main tidak berubah.
 3. **5 km penuh**: kerosakan motor, trafik, hantu, cermin sisi, bunyi, radio MP3, gerai penamat.
 
 ## Jalan
@@ -34,7 +35,9 @@ Rawak setiap pusingan, diatur oleh `src/kejadian.js`.
 ## Teknik
 - Three.js (lesen MIT), fail statik, tiada pelayan. Chrome Android, skrin melintang.
 - Jalan dimuat secara ketulan; pokok guna instancing; model hantu dan rambut versi ringan untuk game.
-- Tinggi: kabus lampu volumetrik, bloom, pantulan. Rendah: kabus mudah, resolusi dan bilangan pokok dikurangkan.
+- Tinggi: semua kesan dan bloom. Rendah: tanpa bloom, zarah (hujan, serangga, percikan) dan motion blur, resolusi lebih rendah.
+- Ujian FPS di tablet: tambah `?tanpa=2`, `?tanpa=3` atau `?tanpa=6` (boleh digabung, `?tanpa=3,6`) untuk menutup kabus lampu, zarah atau motion blur.
+- Bahan: `src/bahan.js` (tekstur melalui unjuran tiga paksi), `src/hutan.js`, `src/cuaca.js`, `src/kabur.js`.
 - Sasaran 60 fps perlu disahkan pada tablet sebenar dalam Peringkat 2.
 - Enjin, angin dan cengkerik dijana dengan Web Audio. MP3 dipilih dari tablet, tidak dimuat naik.
 
@@ -43,11 +46,17 @@ Rawak setiap pusingan, diatur oleh `src/kejadian.js`.
 |---|---|---|---|
 | Bentuk jalan | © OpenStreetMap contributors, melalui Overture Maps | ODbL 1.0 | Digunakan |
 | Ketinggian | AWS Terrain Tiles | Data terbuka, kredit sumber diperlukan | Digunakan |
+| Turapan jalan (`jalan_n`, `jalan_c`) | ambientCG: [Asphalt023S](https://ambientcg.com/view?id=Asphalt023S), [Asphalt025C](https://ambientcg.com/view?id=Asphalt025C), [Asphalt028C](https://ambientcg.com/view?id=Asphalt028C) | CC0 1.0 | Digunakan |
+| Cat motor dan topi keledar (`cat`) | ambientCG: [Plastic013B](https://ambientcg.com/view?id=Plastic013B) | CC0 1.0 | Digunakan |
+| Jaket, seluar, beg (`kain`) | ambientCG: [Fabric061](https://ambientcg.com/view?id=Fabric061) | CC0 1.0 | Digunakan |
+| Plastik, getah, tempat duduk, kulit dan organ balan-balan (`kulit`) | ambientCG: [Leather029](https://ambientcg.com/view?id=Leather029) | CC0 1.0 | Digunakan |
 | Three.js | threejs.org | MIT | Digunakan |
 | Skuter dan penunggang | Kod asal, `src/skuter.js`; bentuk diubah, tiada logo | Milik projek | Digunakan |
 | Balan-balan | Bentuk dan tekstur dibina daripada gambar rujukan pemilik, `alat/bina_hantu.py` | Pemilik perlu pastikan hak guna gambar | Digunakan |
 | Rumah, gerai, papan tanda, pagar, kereta, lori | Kod asal, `src/tepi.js`, `src/trafik.js`; "Kg. Embun" nama rekaan | Milik projek | Digunakan |
-| Pokok, pakis, gunung | Kod asal, `src/dunia.js` | Milik projek | Digunakan |
+| Pokok, semak, gunung | Kod asal, `src/hutan.js`, `src/gunung.js` | Milik projek | Digunakan |
 | Kereta, lori | Kenney Car Kit, kenney.nl/assets/car-kit | CC0 | Pilihan, belum digunakan |
 | Pokok | Quaternius Stylized Nature MegaKit | CC0 | Pilihan, belum digunakan |
 | Skuter | styloo, styloo.itch.io/scooter | CC0 | Pilihan, belum digunakan; skuter, bukan kapcai |
+
+Tekstur ambientCG diambil melalui salinan [nyuuzyou/ambientcg](https://huggingface.co/datasets/nyuuzyou/ambientcg) di Hugging Face (ditanda CC0 1.0), kemudian dikecilkan dan dibungkus oleh `alat/bina_tekstur.py`.

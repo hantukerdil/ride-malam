@@ -20,7 +20,7 @@ void main(){vec3 v=normalize(P-mata),n=normalize(N);float batu=smoothstep(2850.,
  vec3 bulan=normalize(vec3(-.62,.42,-.66));float l=max(0.,dot(n,bulan)),tepi=pow(1.-abs(dot(n,v)),3.);
  vec3 c=mix(hutan*(.6+1.5*l),granit*(.35+2.0*l),batu);c+=vec3(.20,.26,.36)*tepi*smoothstep(.02,.5,l)*smoothstep(3000.,3800.,P.y)*1.3;
  // udara dan kabus di kaki gunung
- vec3 u=langitUfuk(vec3(v.x,max(v.y,.02),v.z));float jauh=1.-exp(-J/52000.);c=mix(c,u,jauh*.62);
+ vec3 u=langitUfuk(vec3(v.x,max(v.y,.02),v.z));float jauh=1.-exp(-J/21000.);c=mix(c,u,jauh*mix(.80,.44,batu));
  float k=texture2D(nz,P.xz*.000045+vec2(uT*.0009,0.)).r*.6+texture2D(nz,P.xz*.00013-vec2(uT*.0014,0.)).g*.4;float kabus=(1.-smoothstep(900.,2250.,P.y+(k-.5)*1700.))*smoothstep(3500.,12000.,J);c=mix(c,u*1.12+vec3(.004,.006,.009),kabus*.86);
  gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>

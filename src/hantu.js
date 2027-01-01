@@ -1,5 +1,5 @@
 // Balan-balan: bentuk dari assets/hantu.bin (dibina oleh alat/bina_hantu.py), animasi dalam shader.
-import * as T from 'three';
+import * as T from 'three';import{TEX,perinci}from'./bahan.js';
 const SWAY=`uniform float uT,uBeat;uniform vec3 uSway;uniform float uWind;
 vec3 goyang(vec3 p,float ph,float jig,float hrt){float d=clamp((-p.y-60.)/700.,0.,1.3),w=d*d;
  p.x+=w*(70.*sin(uT*1.5-d*2.6)+uSway.x)+jig*d*4.*sin(uT*4.3+ph*5.+p.y*.02);
@@ -17,16 +17,17 @@ export async function muatHantu(){
  const hg=new T.BufferGeometry();hg.setAttribute('position',pos('hp'));hg.setAttribute('uv',new T.BufferAttribute(get('hu'),2,true));hg.setIndex(new T.BufferAttribute(get('hi'),1));hg.computeVertexNormals();
  {const n=hg.attributes.normal,[ms,nc]=meta.baris,v=new T.Vector3();for(let j=0;j<nc;j++){const a=ms*nc+j,b=a+nc;v.set(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();n.setXYZ(a,v.x,v.y,v.z);n.setXYZ(b,v.x,v.y,v.z)}}
  hg.morphTargetsRelative=true;hg.morphAttributes.position=[pos('hm')];
- const head=new T.Mesh(hg,new T.MeshStandardMaterial({map:muka,emissiveMap:muka,emissive:0xffffff,emissiveIntensity:.05,roughness:.55,side:T.DoubleSide}));head.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','if(!gl_FrontFacing&&vMapUv.y<.978)outgoingLight=vec3(.012,.001,.001);if(vMapUv.y>.978&&!(vMapUv.x>.25&&vMapUv.x<.5))outgoingLight=diffuseColor.rgb*(vMapUv.x>.5&&vMapUv.x<.625?.35:.12)+outgoingLight*vec3(.10,.03,.03);\n#include <opaque_fragment>')};model.add(head);
+ const head=new T.Mesh(hg,new T.MeshStandardMaterial({map:muka,emissiveMap:muka,emissive:0xffffff,emissiveIntensity:.05,roughness:.47,side:T.DoubleSide}));head.material.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','if(!gl_FrontFacing&&vMapUv.y<.978)outgoingLight=vec3(.012,.001,.001);if(vMapUv.y>.978&&!(vMapUv.x>.25&&vMapUv.x<.5))outgoingLight=diffuseColor.rgb*(vMapUv.x>.5&&vMapUv.x<.625?.35:.12)+outgoingLight*vec3(.10,.03,.03);\n#include <opaque_fragment>')};perinci(head.material,TEX.kulit,.008,5,1.1);model.add(head);
  // organ
  const og=new T.BufferGeometry();og.setAttribute('position',pos('op'));og.setAttribute('normal',new T.BufferAttribute(get('on'),3,true));og.setAttribute('uv',new T.BufferAttribute(get('ou'),2,true));og.setAttribute('aO',new T.BufferAttribute(Float32Array.from(get('oa'),v=>v/1000),3));og.setIndex(new T.BufferAttribute(get('oi'),1));
- const om=new T.MeshStandardMaterial({map:organ,roughness:.3});
+ const om=new T.MeshStandardMaterial({map:organ,roughness:.24});
  om.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aO;varying vec3 vR;varying float vH;\n'+SWAY).replace('#include <begin_vertex>','vec3 transformed=goyang(position,aO.x,aO.y,aO.z);vR=position;vH=aO.z;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vR;varying float vH;uniform float uBeat;').replace('#include <emissivemap_fragment>',`
   {float nv=clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.);float d=length((vR-vec3(13.,-300.,40.))*vec3(1.,.55,1.));
   float core=exp(-d*d/16000.),lum=dot(diffuseColor.rgb,vec3(.5,.3,.2));float p=.45+.9*uBeat;
   float g=(.10+.75*core)*p*(.35+.65*pow(nv,1.4))*(.35+2.2*lum)+vH*(.25+.75*uBeat)*(.2+1.6*lum);
   totalEmissiveRadiance+=vec3(1.,.07,.025)*g*.95+vec3(1.,.30,.07)*g*g*.12;}`)};
+ perinci(om,TEX.kulit,.006,8,.7);
  const organs=new T.Mesh(og,om);organs.frustumCulled=false;model.add(organs);
  // rambut
  const rg=new T.BufferGeometry();rg.setAttribute('position',pos('rp'));rg.setAttribute('normal',new T.BufferAttribute(get('rn'),3,true));rg.setAttribute('uv',new T.BufferAttribute(get('ru'),2,true));rg.setAttribute('aW',new T.BufferAttribute(Float32Array.from(get('ra'),v=>v/1000),2));rg.setIndex(new T.BufferAttribute(get('ri'),1));

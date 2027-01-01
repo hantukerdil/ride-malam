@@ -1,5 +1,5 @@
 // Skuter adventure dan penunggang: rekaan asal, tanpa jenama. +x depan, +y atas, +z kanan. Unit meter.
-import * as T from 'three';
+import * as T from 'three';import{TEX,perinci}from'./bahan.js';
 const V=(x,y,z=0)=>new T.Vector3(x,y,z),PI=Math.PI;
 class Binaan{ // kumpul geometri ikut bahan -> sedikit draw call
  constructor(){this.m=new Map()}
@@ -21,8 +21,10 @@ function tube(pts,rad,r=16,c=10){const k=new T.CatmullRomCurve3(pts.map(p=>V(...
 function rod(a,b,r,r2=r,n=10){const A=V(...a),B=V(...b),g=new T.CylinderGeometry(r2,r,A.distanceTo(B),n);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),B.clone().sub(A).normalize()));const m=A.add(B).multiplyScalar(.5);g.translate(m.x,m.y,m.z);return g}
 const box=(x,y,z,p,r=[0,0,0])=>{const g=new T.BoxGeometry(x,y,z);g.applyMatrix4(new T.Matrix4().compose(V(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),V(1,1,1)));return g};
 const M=(color,roughness,metalness=0,o={})=>new T.MeshStandardMaterial({color,roughness,metalness,...o});
+// bahan sebenar: cat berkilat dengan calar halus, plastik bertekstur, getah, kulit, kain
+const Cat=(c,r,m=.05)=>perinci(M(c,r,m),TEX.cat,2.4,2.2,1.1),Plastik=(c,r)=>perinci(M(c,r),TEX.kulit,5,5,.4),Kulit=(c,r)=>perinci(M(c,r),TEX.kulit,3.6,6,.6),Kain=(c,r)=>perinci(M(c,r),TEX.kain,3.4,3.4,.5);
 export function skuter(){
- const g=new T.Group(),putih=M(0xd4d8dc,.3,.12),hitam=M(0x0b0c0f,.28,.1),matt=M(0x191b1f,.68),getah=M(0x0d0d0e,.88),perak=M(0xc2c7cc,.36,.45),kusyen=M(0x131416,.75),rimM=M(0x101114,.4,.6),oren=M(0xff5a12,.45,0,{emissive:0xff4a08,emissiveIntensity:.12}),
+ const g=new T.Group(),putih=Cat(0xd4d8dc,.24,.08),hitam=Cat(0x0b0c0f,.2,.1),matt=Plastik(0x191b1f,.6),getah=Plastik(0x0d0d0e,.82),perak=Cat(0xc2c7cc,.32,.75),kusyen=Kulit(0x131416,.62),rimM=M(0x101114,.4,.6),oren=M(0xff5a12,.45,0,{emissive:0xff4a08,emissiveIntensity:.12}),
  merah=M(0x3a0000,.35,0,{emissive:0xff0000,emissiveIntensity:1.25}),rumah=M(0x120203,.15,.2),kaca=M(0x9fb6c8,.08,0,{transparent:true,opacity:.17,side:T.DoubleSide,depthWrite:false}),cermin=M(0x8fa4b8,.06,1,{emissive:0x24344a,emissiveIntensity:.5}),skrin=M(0x04080c,.2,0,{emissive:0x2f8fb8,emissiveIntensity:.55}),lampu=M(0xffffff,.2,0,{emissive:0xffe8c0,emissiveIntensity:5}),ambar=M(0x6a3000,.35,0,{emissive:0xff7a00,emissiveIntensity:.25});
  const b=new Binaan(),A=(m,...q)=>q.forEach(x=>b.add(m,x));
  // ekor putih bersegi
@@ -85,7 +87,7 @@ export function skuter(){
   const sh=[[-.085,.012],[-.06,.046],[.055,.05],[.088,.022],[.05,-.036],[-.035,-.04]],P=(k,x)=>sh.map(([z,y])=>o(x,1.315+y*k,s*(.455+z*k)));B(hitam,panel(P(1.12,.215),false));{const a=P(1.12,.215),q=P(.55,.245),t=[];for(let i=0;i<6;i++){const j=(i+1)%6;t.push(a[i],a[j],q[i],a[j],q[j],q[i],a[i],q[i],a[j],a[j],q[i],q[j])}for(let i=1;i<5;i++)t.push(q[0],q[i],q[i+1],q[0],q[i+1],q[i]);B(hitam,tri(t))}B(cermin,panel(P(1,.2125),false))}
  c.siap(st);return{group:g,stereng:st,roda:[rb,rd],merah,lampu,cermin}}
 export function penunggang(){const g=new T.Group(),b=new Binaan(),A=(m,...q)=>q.forEach(x=>b.add(m,x));
- const jaket=M(0x262a31,.82),seluar=M(0x171b24,.9),sarung=M(0x0e0e10,.75),kasut=M(0x17130f,.7),topi=M(0xdadde0,.24,.05),jalur=M(0xd8e2e8,.35,0,{emissive:0x9db0bd,emissiveIntensity:.22}),visor=M(0x080b12,.08,.5),hit=M(0x101216,.3,.1),beg=M(0x2b2d31,.85),oren=M(0xff5a12,.5,0,{emissive:0xff4a08,emissiveIntensity:.15});
+ const jaket=Kain(0x262a31,.72),seluar=Kain(0x171b24,.84),sarung=Kulit(0x0e0e10,.6),kasut=Kulit(0x17130f,.55),topi=Cat(0xdadde0,.18,.05),jalur=M(0xd8e2e8,.35,0,{emissive:0x9db0bd,emissiveIntensity:.22}),visor=M(0x080b12,.08,.5),hit=M(0x101216,.3,.1),beg=Kain(0x2b2d31,.8),oren=M(0xff5a12,.5,0,{emissive:0xff4a08,emissiveIntensity:.15});
  const P=new T.CatmullRomCurve3([V(-.20,.82),V(-.20,.94),V(-.155,1.07),V(-.075,1.20),V(.0,1.315),V(.045,1.385),V(.07,1.43)]),D=new T.CatmullRomCurve3([V(.155,.125),V(.16,.12),V(.152,.108),V(.18,.115),V(.196,.10),V(.115,.075),V(.06,.058)]);
  const ring=(u,v,k=0)=>{const p=P.getPoint(u),t=P.getTangent(u),d=D.getPoint(u),a=-v*PI*2,C=Math.cos(a),S=Math.sin(a),f=1+.014*Math.sin(u*38+Math.sin(a*2)*2.2),q=Math.sign(S)*Math.abs(S)**.85*(d.y*f+k);return[p.x+q*t.y,p.y-q*t.x,Math.sign(C)*Math.abs(C)**.85*(d.x*f+k)]};
  A(jaket,grid(30,26,(u,v)=>ring(u,v)));A(jalur,grid(3,26,(u,v)=>ring(.335+u*.04,v,.004)));
